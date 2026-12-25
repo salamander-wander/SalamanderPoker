@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Salamander Poker</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root {
+  --bg: #0b1612;
+  --bg-elev: #12231d;
+  --bg-card: #162b24;
+  --bg-input: #0e1d18;
+  --border: #234236;
+  --text: #eef5f1;
+  --text-muted: #93afa2;
+  --accent: #f5b82e;
+  --accent-soft: rgba(245, 184, 46, 0.16);
+  --primary: #1f7a58;
+  --primary-hover: #269169;
+  --profit: #3dd68c;
+  --profit-bg: rgba(61, 214, 140, 0.14);
+  --loss: #f27474;
+  --loss-bg: rgba(242, 116, 116, 0.14);
+  --warn: #f5a623;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+  --nav-h: 66px;
+  --sidebar-w: 230px;
+}
+[data-theme="light"] {
+  --bg: #f5f3ee;
+  --bg-elev: #ffffff;
+  --bg-card: #ffffff;
+  --bg-input: #f8f7f3;
+  --border: #ddd8cc;
+  --text: #182721;
+  --text-muted: #61756b;
+  --accent: #d48f08;
+  --accent-soft: rgba(212, 143, 8, 0.13);
+  --primary: #0f513b;
+  --primary-hover: #14694d;
+  --profit: #14804a;
+  --profit-bg: rgba(20, 128, 74, 0.11);
+  --loss: #c93b3b;
+  --loss-bg: rgba(201, 59, 59, 0.11);
+  --warn: #c77700;
+  --shadow: 0 4px 16px rgba(15, 45, 34, 0.08);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 15px; line-height: 1.45; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+/* Layout */
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar {
+  display: none;
+  width: var(--sidebar-w);
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  padding: 20px 14px;
+  flex-direction: column;
+  gap: 8px;
+  position: fixed;
+  top: 0; bottom: 0; left: 0;
+  z-index: 40;
+}
+.main-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: calc(var(--nav-h) + 18px);
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15.5px; letter-spacing: -0.01em; white-space: nowrap; } @media (min-width: 420px) { .brand { font-size: 17px; gap: 10px; } }
+.brand-logo { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; border: 1.5px solid var(--accent); flex-shrink: 0; }
+.brand span em { font-style: normal; color: var(--accent); }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted);
+}
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+.sync-pill.ok .sync-dot { background: var(--profit); }
+.sync-pill.ok { color: var(--profit); border-color: rgba(61,214,140,0.35); }
+.sync-pill.pending .sync-dot { background: var(--warn); }
+.sync-pill.pending { color: var(--warn); border-color: rgba(245,166,35,0.45); }
+.sync-pill.err .sync-dot { background: var(--loss); }
+.sync-pill.err { color: var(--loss); border-color: rgba(242,116,116,0.45); }
+
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  font-size: 16px;
+}
+.icon-btn:hover { border-color: var(--accent); }
+
+.content {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* Bottom Nav (Mobile) */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  z-index: 40;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--text-muted); font-size: 11px; font-weight: 600;
+  transition: color 0.15s;
+}
+.nav-item svg { width: 22px; height: 22px; stroke-width: 1.9; }
+.nav-item.active { color: var(--accent); }
+.nav-item.add-btn-nav span.plus-circle {
+  width: 34px; height: 26px; border-radius: 999px;
+  background: var(--primary); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 20px; line-height: 1; font-weight: 700;
+}
+.nav-item.add-btn-nav.active span.plus-circle { background: var(--accent); color: #111; }
+
+/* Desktop Sidebar */
+@media (min-width: 860px) {
+  .sidebar { display: flex; }
+  .bottom-nav { display: none; }
+  .main-wrap { margin-left: var(--sidebar-w); padding-bottom: 32px; }
+  .topbar .brand { display: none; }
+  .side-link {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 13px; border-radius: 11px;
+    color: var(--text-muted); font-weight: 600; font-size: 14.5px;
+    text-align: left; width: 100%;
+  }
+  .side-link:hover { background: var(--bg-input); color: var(--text); }
+  .side-link.active { background: var(--accent-soft); color: var(--accent); }
+  .side-link svg { width: 20px; height: 20px; flex-shrink: 0; }
+}
+
+/* Cards & Common UI */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 12px;
+}
+.card-title { font-size: 15.5px; font-weight: 700; margin: 0; }
+.card-sub { font-size: 12.5px; color: var(--text-muted); margin: 2px 0 0; }
+
+.banner {
+  background: var(--accent-soft);
+  border: 1px solid rgba(245, 184, 46, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 14px;
+}
+.banner-info { background: rgba(31, 122, 88, 0.16); border-color: rgba(61, 214, 140, 0.35); }
+
+/* Segmented controls & filters */
+.seg {
+  display: inline-flex;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text-muted);
+}
+.seg button.active { background: var(--primary); color: #fff; }
+
+.filter-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-bottom: 14px;
+}
+.filter-row select, .filter-row input[type="text"] {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 9px; padding: 7px 11px; font-size: 13.5px;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (min-width: 640px) {
+  .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.kpi {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+}
+.kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi-val { font-size: 21px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+.kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.pos { color: var(--profit); }
+.neg { color: var(--loss); }
+.gold { color: var(--accent); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 14px;
+  transition: transform 0.08s, opacity 0.15s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-accent { background: var(--accent); color: #121815; }
+.btn-outline { background: var(--bg-input); border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--accent); }
+.btn-danger { background: var(--loss-bg); color: var(--loss); border: 1px solid rgba(242,116,116,0.35); }
+.btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+.btn-block { width: 100%; }
+
+/* Forms */
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 600px) { .form-grid-2 { grid-template-columns: 1fr 1fr; } .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; } }
+.field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 9px; padding: 10px 12px; font-size: 15px; outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+.field textarea { min-height: 76px; resize: vertical; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip {
+  padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted);
+}
+.chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.chip.num-chip { min-width: 42px; text-align: center; padding: 8px 12px; font-size: 14px; }
+
+.calc-strip {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+  background: var(--bg-input); border: 1px dashed var(--border);
+  border-radius: 10px; padding: 11px 13px; font-size: 13.5px;
+}
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px;
+}
+.switch-row label { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.switch-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+details.collapsible {
+  border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--bg-input);
+}
+details.collapsible summary {
+  cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--text-muted); list-style: none;
+  display: flex; justify-content: space-between; align-items: center;
+}
+details.collapsible[open] summary { margin-bottom: 12px; color: var(--accent); }
+
+/* Tables & Bars */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); font-weight: 700; cursor: pointer; user-select: none; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: none; }
+.bar-bg { width: 100%; max-width: 110px; height: 7px; background: var(--bg-input); border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; }
+.bar-fill { height: 100%; border-radius: 999px; }
+
+/* Session List */
+.session-item {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.session-item:last-child { border-bottom: none; padding-bottom: 0; }
+.session-main { min-width: 0; flex: 1; }
+.session-title { font-weight: 700; font-size: 14.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.badge {
+  display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted);
+}
+.badge-mtt { color: var(--accent); border-color: rgba(245,184,46,0.35); background: var(--accent-soft); }
+.badge-cg { color: #6bc4ff; border-color: rgba(107,196,255,0.35); background: rgba(107,196,255,0.12); }
+.badge-ticket { color: #d19eff; border-color: rgba(209,158,255,0.38); background: rgba(209,158,255,0.12); }
+.badge-day2 { color: var(--warn); border-color: rgba(245,166,35,0.45); background: rgba(245,166,35,0.14); }
+.session-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+.session-note { font-size: 12.5px; color: var(--text); opacity: 0.88; margin-top: 4px; white-space: normal; word-break: break-word; }
+.session-right { text-align: right; flex-shrink: 0; }
+.session-profit { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+.session-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+
+/* Chart */
+.chart-box { width: 100%; position: relative; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+.chart-tooltip {
+  font-size: 12px; color: var(--text-muted); margin-top: 6px;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+
+/* Toast */
+.toast {
+  position: fixed; bottom: calc(var(--nav-h) + 14px); left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #132c22; color: #fff; border: 1px solid var(--accent);
+  padding: 10px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: all 0.22s; z-index: 100; box-shadow: 0 8px 26px rgba(0,0,0,0.4);
+  white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (min-width: 860px) { .toast { bottom: 24px; } }
+
+.hidden { display: none !important; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+.subtab { padding: 8px 13px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+.subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand" style="margin-bottom:14px;padding:0 6px;">
+      <img src="./icon-192.png" alt="Salamander Poker" class="brand-logo" onerror="this.style.display='none'">
+      <span>Salamander <em>Poker</em></span>
+    </div>
+    <button class="side-link active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Přehled
+    </button>
+    <button class="side-link" data-tab="add" onclick="switchTab('add')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Přidat hru
+    </button>
+    <button class="side-link" data-tab="analytics" onclick="switchTab('analytics')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Analýzy
+    </button>
+    <button class="side-link" data-tab="more" onclick="switchTab('more')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      Historie &amp; Disk
+    </button>
+    <div style="margin-top:auto;font-size:12px;color:var(--text-muted);padding:8px 6px;">
+      Data vždy čitelná v Google Tabulce • PWA v1.0
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon-192.png" alt="Salamander Poker" class="brand-logo" onerror="this.style.display='none'">
+        <span>Salamander <em>Poker</em></span>
+      </div>
+      <div class="topbar-right">
+        <button id="syncPill" class="sync-pill" onclick="handleSyncPillClick()" title="Stav synchronizace s Google Diskem">
+          <span class="sync-dot"></span>
+          <span id="syncPillText">Lokální režim</span>
+        </button>
+        <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Přepnout světlý / tmavý režim">☀️</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Demo Banner -->
+      <div id="demoBanner" class="banner hidden">
+        <span><strong>Ukázkový režim:</strong> Vše si můžeš hned proklikat. Až propojíš Google Disk, načte se tvoje ostrá tabulka.</span>
+        <button class="btn btn-sm btn-outline" onclick="openDiskSetup()">Propojit Disk</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard">
+        <div class="filter-row">
+          <div class="seg" id="dashModeSeg">
+            <button class="active" data-val="all" onclick="setDashMode('all')">Vše</button>
+            <button data-val="mtt" onclick="setDashMode('mtt')">Turnaje</button>
+            <button data-val="cg" onclick="setDashMode('cg')">Cash Game</button>
+          </div>
+          <select id="dashYear" onchange="renderDashboard()"></select>
+          <select id="dashEnv" onchange="renderDashboard()">
+            <option value="Live">Live</option>
+            <option value="Online">Online</option>
+            <option value="ALL">Live + Online</option>
+          </select>
+        </div>
+
+        <div id="day2Alert" class="banner banner-info hidden"></div>
+        <div id="ticketAlert" class="banner hidden"></div>
+
+        <div class="kpi-grid" id="dashKpis"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Vývoj bankrollu (reálný cashflow)</h2>
+              <p class="card-sub" id="chartSubtitle">Kumulativní zisk v Kč v čase</p>
+            </div>
+          </div>
+          <div class="chart-box" id="bankrollChart"></div>
+          <div class="chart-tooltip" id="chartInfo"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Poslední záznamy</h2>
+            <button class="btn btn-sm btn-outline" onclick="switchTab('more')">Celá historie →</button>
+          </div>
+          <div id="recentList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ADD / EDIT -->
+      <section id="tab-add" class="hidden">
+        <div class="flex-between" style="margin-bottom:12px;">
+          <div class="seg" id="addTypeSeg">
+            <button class="active" data-val="mtt" onclick="setAddType('mtt')">Turnaj (MTT)</button>
+            <button data-val="cg" onclick="setAddType('cg')">Cash Game</button>
+          </div>
+          <button id="cancelEditBtn" class="btn btn-sm btn-outline hidden" onclick="resetForms()">Zrušit úpravu</button>
+        </div>
+
+        <!-- MTT FORM -->
+        <form id="mttForm" class="card" onsubmit="saveMtt(event)">
+          <input type="hidden" id="mtt_id">
+          <div class="card-head">
+            <h2 class="card-title" id="mttFormTitle">Nový turnaj</h2>
+            <span class="badge badge-mtt" id="mttBandPreview">Do 1 000 Kč</span>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label>Datum</label>
+              <input type="date" id="mtt_datum" required>
+            </div>
+            <div class="field">
+              <label>Prostředí</label>
+              <select id="mtt_prostredi">
+                <option value="Live">Live</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field mt-12">
+            <label>Herní místo</label>
+            <input type="text" id="mtt_herna" list="venueDatalist" placeholder="Např. SD, Kings P, Rozvadov, Aš..." required>
+            <datalist id="venueDatalist"></datalist>
+            <div class="chips" id="mttVenueChips"></div>
+          </div>
+
+          <div class="form-grid form-grid-3 mt-12">
+            <div class="field">
+              <label>Varianta</label>
+              <select id="mtt_varianta">
+                <option value="NLH">NLH</option>
+                <option value="PLO">PLO (Omaha)</option>
+                <option value="Mixed">Mixed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Měna zápisu</label>
+              <select id="mtt_mena" onchange="onMttCurrencyChange()">
+                <option value="CZK">Kč (CZK)</option>
+                <option value="EUR">Euro (€)</option>
+                <option value="USD">Dolar ($)</option>
+              </select>
+            </div>
+            <div class="field" id="mttKurzWrap">
+              <label>Kurz k Kč</label>
+              <input type="number" step="0.1" id="mtt_kurz" value="1" oninput="updateMttCalc()">
+            </div>
+          </div>
+
+          <!-- Entry Source: Cash vs Ticket -->
+          <div class="field mt-12">
+            <label>Zdroj 1. vstupu</label>
+            <div class="seg" id="entrySourceSeg">
+              <button type="button" class="active" data-val="Hotovost" onclick="setEntrySource('Hotovost')">Hotovost</button>
+              <button type="button" data-val="Listek" onclick="setEntrySource('Listek')">Lístek z peněženky</button>
+            </div>
+          </div>
+
+          <div id="ticketPickWrap" class="field mt-8 hidden">
+            <label>Vyber aktivní lístek</label>
+            <select id="mtt_pouzity_listek_id" onchange="onSelectWalletTicket()"></select>
+          </div>
+
+          <div class="form-grid form-grid-2 mt-12">
+            <div class="field">
+              <label id="lblMttBuyin">Základní buy-in (1 život, bez fee)</label>
+              <input type="number" step="any" min="0" id="mtt_buyin" placeholder="700" required oninput="updateMttCalc()">
+            </div>
+            <div class="field">
+              <label id="lblMttFee">Fee (1 život)</label>
+              <input type="number" step="any" min="0" id="mtt_fee" value="0" oninput="updateMttCalc()">
+            </div>
+          </div>
+
+          <div class="field mt-12">
+            <label>Počet životů (vstupů)</label>
+            <div class="chips" id="bulletChips">
+              <button type="button" class="chip num-chip active" data-b="1" onclick="setBullets(1)">1</button>
+              <button type="button" class="chip num-chip" data-b="2" onclick="setBullets(2)">2</button>
+              <button type="button" class="chip num-chip" data-b="3" onclick="setBullets(3)">3</button>
+              <button type="button" class="chip num-chip" data-b="4" onclick="setBullets(4)">4</button>
+              <input type="number" min="1" max="20" id="mtt_zivoty" value="1" style="width:74px;padding:6px 9px;" oninput="syncBulletChip()">
+            </div>
+          </div>
+
+          <div class="switch-row mt-8">
+            <label><input type="checkbox" id="mtt_fee_kazdy" onchange="updateMttCalc()"> Fee se platí za každý další život (např. Kings / Rozvadov)</label>
+          </div>
+
+          <div class="calc-strip mt-12">
+            <div>Z kapsy (cashflow): <strong id="calcCashIn">0 Kč</strong></div>
+            <div>Nominální hodnota: <strong id="calcNomIn">0 Kč</strong></div>
+          </div>
+
+          <div class="form-grid form-grid-2 mt-12">
+            <div class="field">
+              <label id="lblMttWin">Výhra v penězích</label>
+              <input type="number" step="any" min="0" id="mtt_vyhra" value="0" oninput="updateMttCalc()">
+            </div>
+            <div class="field">
+              <label>Rychlé přepínače</label>
+              <div class="chips" style="margin-top:2px;">
+                <button type="button" class="chip" id="btnToggleSat" onclick="toggleBoolChip('mtt_satelit','btnToggleSat')">Satelit</button>
+                <button type="button" class="chip" id="btnToggleDeal" onclick="toggleBoolChip('mtt_deal','btnToggleDeal')">Deal</button>
+                <button type="button" class="chip" id="btnToggleDay2" onclick="toggleBoolChip('mtt_day2','btnToggleDay2')">Postup Den 2</button>
+              </div>
+              <input type="hidden" id="mtt_satelit" value="NE">
+              <input type="hidden" id="mtt_deal" value="NE">
+              <input type="hidden" id="mtt_day2" value="NE">
+            </div>
+          </div>
+
+          <!-- Won Ticket Section -->
+          <div class="switch-row mt-12">
+            <label><input type="checkbox" id="mtt_won_ticket_chk" onchange="toggleWonTicketBox()"> Vyhrála jsem (i / jen) lístek do dalšího turnaje</label>
+          </div>
+          <div id="wonTicketBox" class="form-grid form-grid-2 mt-8 hidden" style="padding:11px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border);">
+            <div class="field">
+              <label id="lblWonTicketVal">Nominální hodnota lístku (Kč)</label>
+              <input type="number" step="any" min="0" id="mtt_won_ticket_val" placeholder="6500">
+            </div>
+            <div class="field">
+              <label>Název cílového turnaje / lístku</label>
+              <input type="text" id="mtt_won_ticket_name" placeholder="Např. Dutch Classics 220+30 €">
+            </div>
+          </div>
+
+          <!-- Collapsible Details -->
+          <details class="collapsible mt-12">
+            <summary>Detaily turnaje (umístění, entries, název) <span>▾</span></summary>
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label>Název turnaje</label>
+                <input type="text" id="mtt_nazev" placeholder="Např. Kilčo, Dutch Classics...">
+              </div>
+              <div class="field">
+                <label>Tvoje umístění</label>
+                <input type="text" id="mtt_umisteni" placeholder="Např. 1, 1-3, 14">
+              </div>
+              <div class="field">
+                <label>Celkem entries</label>
+                <input type="number" min="0" id="mtt_entries" placeholder="120">
+              </div>
+              <div class="field">
+                <label>Placených míst</label>
+                <input type="number" min="0" id="mtt_placeno" placeholder="12">
+              </div>
+            </div>
+          </details>
+
+          <div class="field mt-12">
+            <label>Štítky (formát &amp; mental game)</label>
+            <div class="chips" id="mttTagChips"></div>
+          </div>
+
+          <div class="field mt-12">
+            <label>Poznámka / klíčová handa</label>
+            <textarea id="mtt_poznamka" placeholder="Co fungovalo, co příště nedělat..."></textarea>
+          </div>
+
+          <div class="mt-12">
+            <button type="submit" class="btn btn-primary btn-block" id="mttSaveBtn">Uložit turnaj</button>
+          </div>
+        </form>
+
+        <!-- CG FORM -->
+        <form id="cgForm" class="card hidden" onsubmit="saveCg(event)">
+          <input type="hidden" id="cg_id">
+          <div class="card-head">
+            <h2 class="card-title" id="cgFormTitle">Nová Cash Game session</h2>
+            <span id="cgProfitPreview" class="badge">0 Kč</span>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label>Datum</label>
+              <input type="date" id="cg_datum" required>
+            </div>
+            <div class="field">
+              <label>Prostředí</label>
+              <select id="cg_prostredi">
+                <option value="Live">Live</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field mt-12">
+            <label>Herní místo</label>
+            <input type="text" id="cg_herna" list="venueDatalist" placeholder="Např. SD, Aš, Kings P..." required>
+            <div class="chips" id="cgVenueChips"></div>
+          </div>
+
+          <div class="form-grid form-grid-2 mt-12">
+            <div class="field">
+              <label>Varianta</label>
+              <select id="cg_varianta">
+                <option value="NLH">NLH</option>
+                <option value="PLO">PLO (Omaha)</option>
+                <option value="Mixed">Mixed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Blindy</label>
+              <input type="text" id="cg_blindy" placeholder="Např. 10/20 Kč, 1/2 €">
+              <div class="chips" id="cgBlindChips"></div>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-2 mt-12">
+            <div class="field">
+              <label>Měna</label>
+              <select id="cg_mena" onchange="onCgCurrencyChange()">
+                <option value="CZK">Kč (CZK)</option>
+                <option value="EUR">Euro (€)</option>
+                <option value="USD">Dolar ($)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Kurz k Kč</label>
+              <input type="number" step="0.1" id="cg_kurz" value="1" oninput="updateCgCalc()">
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-3 mt-12">
+            <div class="field">
+              <label>Celkem vloženo</label>
+              <input type="number" step="any" min="0" id="cg_vklad" required oninput="updateCgCalc()">
+            </div>
+            <div class="field">
+              <label>Cash-out (odneseno)</label>
+              <input type="number" step="any" min="0" id="cg_cashout" required oninput="updateCgCalc()">
+            </div>
+            <div class="field">
+              <label>Odehráno hodin (volit.)</label>
+              <input type="number" step="0.25" min="0" id="cg_hodiny" placeholder="3.5" oninput="updateCgCalc()">
+            </div>
+          </div>
+
+          <div class="calc-strip mt-12">
+            <div>Čistý výsledek: <strong id="cgCalcNet">0 Kč</strong></div>
+            <div>Hodinovka: <strong id="cgCalcHourly">—</strong></div>
+          </div>
+
+          <div class="field mt-12">
+            <label>Štítky</label>
+            <div class="chips" id="cgTagChips"></div>
+          </div>
+
+          <div class="field mt-12">
+            <label>Poznámka</label>
+            <textarea id="cg_poznamka" placeholder="Složení stolu, sizing, únava..."></textarea>
+          </div>
+
+          <div class="mt-12">
+            <button type="submit" class="btn btn-primary btn-block" id="cgSaveBtn">Uložit Cash Game</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 3: ANALYTICS -->
+      <section id="tab-analytics" class="hidden">
+        <div class="filter-row">
+          <select id="anYear" onchange="renderAnalytics()"></select>
+          <select id="anEnv" onchange="renderAnalytics()">
+            <option value="Live">Live</option>
+            <option value="Online">Online</option>
+            <option value="ALL">Live + Online</option>
+          </select>
+          <select id="anVar" onchange="renderAnalytics()">
+            <option value="ALL">Všechny varianty</option>
+            <option value="NLH">Jen NLH</option>
+            <option value="PLO">Jen PLO (Omaha)</option>
+            <option value="Mixed">Jen Mixed</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" id="anIncSat" checked onchange="renderAnalytics()" style="accent-color:var(--accent);"> Zahrnout satelity
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Podle výše buy-inu</h2>
+              <p class="card-sub">Řazeno podle nominálního buy-inu 1 vstupu vč. fee (více životů nezkresluje vyšší pásmo; turnaje hrané za lístek jsou ve svém reálném pásmu).</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="anBuyinTable"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Podle herního místa</h2>
+              <p class="card-sub">Kliknutím na hlavičku sloupce tabulku seřadíš.</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="anVenueTable"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Satelity &amp; Peněženka lístků</h2>
+              <p class="card-sub">Reálný výkon kvald proti hodnotě vyhraných lístků.</p>
+            </div>
+          </div>
+          <div id="anSatBlock"></div>
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Dopad re-entries (počet životů)</h2>
+                <p class="card-sub">Vyplatí se střílet další životy?</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="anBulletsTable"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Podle varianty (NLH vs. PLO)</h2>
+                <p class="card-sub">Turnaje dle vybraného filtru</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="anVariantTable"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Štítky — formáty &amp; mental game</h2>
+              <p class="card-sub">Kolik tě stojí Turbo, LateReg nebo Únava v tvrdých číslech.</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="anTagsTable"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Cash Game rozbor</h2>
+              <p class="card-sub">Podle herny a blindů (vč. hodinové sazby tam, kde je zapsán čas).</p>
+            </div>
+          </div>
+          <div id="anCgBlock"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MORE (HISTORY, TICKETS, DRIVE, SETTINGS) -->
+      <section id="tab-more" class="hidden">
+        <div class="subtabs">
+          <button class="subtab active" data-sub="history" onclick="switchSubTab('history')">Historie</button>
+          <button class="subtab" data-sub="tickets" onclick="switchSubTab('tickets')">Peněženka lístků</button>
+          <button class="subtab" data-sub="sync" onclick="switchSubTab('sync')">Google Disk &amp; Záloha</button>
+          <button class="subtab" data-sub="settings" onclick="switchSubTab('settings')">Nastavení</button>
+        </div>
+
+        <!-- SUB: HISTORY -->
+        <div id="sub-history">
+          <div class="filter-row">
+            <input type="text" id="histSearch" placeholder="Hledat v herně, poznámkách, štítcích..." style="flex:1;min-width:180px;" oninput="renderHistory()">
+            <select id="histType" onchange="renderHistory()">
+              <option value="all">Vše</option>
+              <option value="mtt">Jen Turnaje</option>
+              <option value="cg">Jen Cash Game</option>
+            </select>
+          </div>
+          <div class="card">
+            <div id="historyList"></div>
+          </div>
+        </div>
+
+        <!-- SUB: TICKETS -->
+        <div id="sub-tickets" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Peněženka lístků</h2>
+                <p class="card-sub">Vyhrané tickety se nepočítají do hotovosti dvakrát — jen je při hře jedním klikem uplatníš.</p>
+              </div>
+              <button class="btn btn-sm btn-accent" onclick="toggleManualTicketForm()">+ Přidat lístek</button>
+            </div>
+
+            <form id="manualTicketForm" class="hidden" onsubmit="saveManualTicket(event)" style="padding:12px;background:var(--bg-input);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;">
+              <div class="form-grid form-grid-2">
+                <div class="field"><label>Datum získání</label><input type="date" id="tk_datum" required></div>
+                <div class="field"><label>Herna</label><input type="text" id="tk_herna" list="venueDatalist" required></div>
+                <div class="field"><label>Název lístku / turnaje</label><input type="text" id="tk_nazev" placeholder="Např. CoinPoker $530 nebo Kings 500€" required></div>
+                <div class="field"><label>Nominální hodnota (Kč)</label><input type="number" min="0" id="tk_hodnota" required></div>
+              </div>
+              <div class="mt-8 flex-between">
+                <button type="button" class="btn btn-sm btn-outline" onclick="toggleManualTicketForm()">Zrušit</button>
+                <button type="submit" class="btn btn-sm btn-primary">Uložit do peněženky</button>
+              </div>
+            </form>
+
+            <div id="ticketWalletList"></div>
+          </div>
+        </div>
+
+        <!-- SUB: GOOGLE DRIVE & BACKUP -->
+        <div id="sub-sync" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Synchronizace s Google Diskem (Google Tabulka)</h2>
+                <p class="card-sub">Všechny záznamy se zapisují jako normální řádky do tvé Google Tabulky — vždy čitelné v Excelu a synchronizované mezi mobilem a PC.</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>URL adresa Google Apps Scriptu (končí /exec)</label>
+                <input type="url" id="cfg_script_url" placeholder="https://script.google.com/macros/s/.../exec">
+              </div>
+              <div class="field">
+                <label>Tvůj tajný klíč (SECRET_TOKEN)</label>
+                <input type="password" id="cfg_script_token" placeholder="Heslo z Apps Scriptu">
+              </div>
+            </div>
+            <div class="chips mt-12">
+              <button class="btn btn-primary" onclick="saveAndPullDrive()">Uložit a načíst z Disku</button>
+              <button class="btn btn-outline" onclick="flushQueue(true)">Synchronizovat teď</button>
+              <button class="btn btn-outline" onclick="pushAllToDrive()">Nahrát lokální data na Disk</button>
+            </div>
+            <p id="syncDetailText" class="card-sub mt-12"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Okamžitá záloha (CSV pro Excel &amp; JSON)</h2>
+                <p class="card-sub">Kdykoli jedním kliknutím stáhneš čitelná data do mobilu nebo PC.</p>
+              </div>
+            </div>
+            <div class="chips">
+              <button class="btn btn-outline" onclick="exportCsv('turnaje')">⬇ Turnaje (CSV)</button>
+              <button class="btn btn-outline" onclick="exportCsv('cashgame')">⬇ Cash Game (CSV)</button>
+              <button class="btn btn-outline" onclick="exportCsv('listky')">⬇ Lístky (CSV)</button>
+              <button class="btn btn-outline" onclick="exportJson()">⬇ Plná záloha (JSON)</button>
+              <label class="btn btn-outline" style="cursor:pointer;">
+                ⬆ Obnovit JSON
+                <input type="file" accept=".json" onchange="importJson(event)" style="display:none;">
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Ukázková data / čistý start</h2>
+            </div>
+            <div class="chips">
+              <button class="btn btn-outline" onclick="loadSampleData()">Načíst ukázkový záznam</button>
+              <button class="btn btn-danger" onclick="clearLocalData()">Vymazat lokální data (prázdný start)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB: SETTINGS -->
+        <div id="sub-settings" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Pásma buy-inů pro analýzu (Kč)</h2>
+                <p class="card-sub">Nastav 3 hraniční hodnoty — vytvoří 4 přehledná pásma.</p>
+              </div>
+            </div>
+            <div class="form-grid form-grid-3">
+              <div class="field"><label>Hranice 1 (Do ...)</label><input type="number" id="cfg_b1" value="1000"></div>
+              <div class="field"><label>Hranice 2 (... až ...)</label><input type="number" id="cfg_b2" value="2500"></div>
+              <div class="field"><label>Hranice 3 (... až ... / výš)</label><input type="number" id="cfg_b3" value="6500"></div>
+            </div>
+            <div class="form-grid form-grid-2 mt-12">
+              <div class="field"><label>Výchozí kurz EUR → Kč</label><input type="number" step="0.1" id="cfg_eur" value="25"></div>
+              <div class="field"><label>Výchozí kurz USD → Kč</label><input type="number" step="0.1" id="cfg_usd" value="23"></div>
+            </div>
+            <div class="mt-12">
+              <button class="btn btn-primary" onclick="saveSettings()">Uložit nastavení</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Přehled
+    </button>
+    <button class="nav-item add-btn-nav" data-tab="add" onclick="switchTab('add')">
+      <span class="plus-circle">+</span>
+      Přidat
+    </button>
+    <button class="nav-item" data-tab="analytics" onclick="switchTab('analytics')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Analýzy
+    </button>
+    <button class="nav-item" data-tab="more" onclick="switchTab('more')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      Více
+    </button>
+  </nav>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const SAMPLE_DATA = {"turnaje": [{"id": "DEMO-T1", "datum": "2026-12-01", "prostredi": "Live", "herna": "Ukázkové kasino", "varianta": "NLH", "nazev": "Ukázkový turnaj", "mena": "CZK", "kurz": 1, "buyin_zaklad": 900, "fee_zaklad": 100, "fee_za_kazdy": "NE", "zivoty": 1, "zdroj_vstupu": "Hotovost", "pouzity_listek_id": "", "vklad_hotovost_czk": 1000, "vklad_nominalni_czk": 1000, "vyhra_czk": 4500, "vyhrany_listek_id": "", "vyhrany_listek_czk": 0, "satelit": "NE", "stav": "Dokonceno", "entries": 80, "placeno": 9, "umisteni": "3", "deal": "NE", "tagy": "Deepstack", "poznamka": "Ukázkový záznam — po propojení s Google Diskem se nahradí tvými daty."}], "cashgame": [], "listky": []};
+
+const STORAGE_KEYS = {
+  data: 'salamander_poker_data_v1',
+  cfg: 'salamander_poker_cfg_v1',
+  queue: 'salamander_poker_queue_v1',
+  theme: 'salamander_poker_theme_v1'
+};
+
+const MTT_TAGS = ['Deepstack','Turbo','Bounty','Freezeout','LateReg','Satelit','WTB','A-game','Únava','Tilt','Reg-heavy'];
+const CG_TAGS = ['A-game','Reg-heavy','Fishy','Únava','Tilt','Deep','Short'];
+const CG_BLINDS = ['10/20 Kč','20/20 Kč','25/50 Kč','1/2 €','2/2 €','1/3 €'];
+
+let state = {
+  data: { turnaje: [], cashgame: [], listky: [], isSample: false },
+  cfg: { scriptUrl: '', scriptToken: '', b1: 1000, b2: 2500, b3: 6500, eur: 25, usd: 23, lastSync: '' },
+  queue: [],
+  dashMode: 'all',
+  addType: 'mtt',
+  entrySource: 'Hotovost',
+  venueSort: { col: 'profit', dir: -1 },
+  selectedMttTags: new Set(),
+  selectedCgTags: new Set()
+};
+
+/* ---------- HELPERS ---------- */
+const $ = id => document.getElementById(id);
+const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+const todayIso = () => new Date().toISOString().slice(0, 10);
+const fmtCzk = (v, plus = false) => {
+  const n = Math.round(num(v));
+  const s = Math.abs(n).toLocaleString('cs-CZ') + ' Kč';
+  if (n < 0) return '−' + s;
+  if (n > 0 && plus) return '+' + s;
+  return s;
+};
+const fmtPct = (v, plus = false) => {
+  const n = num(v);
+  const s = n.toFixed(1).replace('.', ',') + ' %';
+  return (n > 0 && plus) ? '+' + s : s;
+};
+const fmtDateCs = iso => {
+  if (!iso || !String(iso).includes('-')) return iso || '';
+  const [y, m, d] = String(iso).slice(0, 10).split('-');
+  return `${Number(d)}. ${Number(m)}. ${y}`;
+};
+const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const uid = prefix => prefix + '-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ---------- PERSISTENCE ---------- */
+function loadLocal() {
+  try {
+    const savedCfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.cfg) || 'null');
+    if (savedCfg) state.cfg = { ...state.cfg, ...savedCfg };
+  } catch (e) {}
+  try {
+    state.queue = JSON.parse(localStorage.getItem(STORAGE_KEYS.queue) || '[]') || [];
+  } catch (e) { state.queue = []; }
+  try {
+    const savedData = JSON.parse(localStorage.getItem(STORAGE_KEYS.data) || 'null');
+    if (savedData && Array.isArray(savedData.turnaje)) {
+      state.data = savedData;
+    } else {
+      state.data = {
+        turnaje: JSON.parse(JSON.stringify(SAMPLE_DATA.turnaje)),
+        cashgame: JSON.parse(JSON.stringify(SAMPLE_DATA.cashgame)),
+        listky: JSON.parse(JSON.stringify(SAMPLE_DATA.listky)),
+        isSample: true
+      };
+      saveLocalData();
+    }
+  } catch (e) {
+    state.data = { turnaje: [], cashgame: [], listky: [], isSample: false };
+  }
+  const theme = localStorage.getItem(STORAGE_KEYS.theme) || 'dark';
+  applyTheme(theme);
+}
+
+function saveLocalData() {
+  localStorage.setItem(STORAGE_KEYS.data, JSON.stringify(state.data));
+}
+function saveLocalCfg() {
+  localStorage.setItem(STORAGE_KEYS.cfg, JSON.stringify(state.cfg));
+}
+function saveLocalQueue() {
+  localStorage.setItem(STORAGE_KEYS.queue, JSON.stringify(state.queue));
+  updateSyncPill();
+}
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem(STORAGE_KEYS.theme, t);
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+/* ---------- NAVIGATION ---------- */
+function switchTab(tab) {
+  ['dashboard','add','analytics','more'].forEach(t => {
+    $('tab-' + t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('[data-tab]').forEach(el => {
+    el.classList.toggle('active', el.dataset.tab === tab);
+  });
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'add') prepareAddScreen();
+  if (tab === 'analytics') renderAnalytics();
+  if (tab === 'more') { renderHistory(); renderTicketWallet(); fillSettingsInputs(); }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function switchSubTab(sub) {
+  ['history','tickets','sync','settings'].forEach(s => {
+    $('sub-' + s).classList.toggle('hidden', s !== sub);
+  });
+  document.querySelectorAll('[data-sub]').forEach(el => {
+    el.classList.toggle('active', el.dataset.sub === sub);
+  });
+  if (sub === 'history') renderHistory();
+  if (sub === 'tickets') renderTicketWallet();
+  if (sub === 'sync' || sub === 'settings') fillSettingsInputs();
+}
+
+function openDiskSetup() {
+  switchTab('more');
+  switchSubTab('sync');
+}
+
+/* ---------- SYNC WITH GOOGLE APPS SCRIPT ---------- */
+function isDriveConfigured() {
+  return Boolean(state.cfg.scriptUrl && state.cfg.scriptUrl.startsWith('http') && state.cfg.scriptToken);
+}
+
+function updateSyncPill(statusOverride) {
+  const pill = $('syncPill');
+  const txt = $('syncPillText');
+  pill.className = 'sync-pill';
+  if (statusOverride === 'syncing') {
+    pill.classList.add('pending');
+    txt.textContent = 'Synchronizuji…';
+    return;
+  }
+  if (!isDriveConfigured()) {
+    txt.textContent = 'Lokální režim';
+  } else if (state.queue.length > 0) {
+    pill.classList.add('pending');
+    txt.textContent = `Offline fronta (${state.queue.length})`;
+  } else if (statusOverride === 'err') {
+    pill.classList.add('err');
+    txt.textContent = 'Chyba Disku';
+  } else {
+    pill.classList.add('ok');
+    txt.textContent = 'Google Disk OK';
+  }
+  $('demoBanner').classList.toggle('hidden', !state.data.isSample || isDriveConfigured());
+  if ($('syncDetailText')) {
+    $('syncDetailText').textContent = isDriveConfigured()
+      ? (state.cfg.lastSync ? `Poslední synchronizace: ${state.cfg.lastSync} • Čekající změny: ${state.queue.length}` : 'Připraveno k synchronizaci.')
+      : 'Zatím není propojeno s Google Tabulkou. Data se ukládají lokálně v prohlížeči.';
+  }
+}
+
+function queueOp(op, sheet, itemOrId) {
+  if (!isDriveConfigured()) return;
+  if (op === 'upsert') state.queue.push({ op: 'upsert', sheet, item: itemOrId });
+  else if (op === 'delete') state.queue.push({ op: 'delete', sheet, id: itemOrId });
+  saveLocalQueue();
+  if (navigator.onLine) flushQueue(false);
+}
+
+async function pullFromDrive(showToast = true) {
+  if (!isDriveConfigured()) {
+    if (showToast) toast('Nejdřív zadej URL a klíč Google Disku');
+    return false;
+  }
+  updateSyncPill('syncing');
+  try {
+    const sep = state.cfg.scriptUrl.includes('?') ? '&' : '?';
+    const url = `${state.cfg.scriptUrl}${sep}token=${encodeURIComponent(state.cfg.scriptToken)}`;
+    const res = await fetch(url, { method: 'GET' });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Neplatná odpověď');
+    state.data = {
+      turnaje: json.turnaje || [],
+      cashgame: json.cashgame || [],
+      listky: json.listky || [],
+      isSample: false
+    };
+    state.cfg.lastSync = new Date().toLocaleString('cs-CZ');
+    saveLocalData();
+    saveLocalCfg();
+    updateSyncPill();
+    refreshAllViews();
+    if (showToast) toast('Načteno z Google Disku ✓');
+    return true;
+  } catch (err) {
+    updateSyncPill('err');
+    if (showToast) toast('Chyba načítání z Disku: ' + err.message);
+    return false;
+  }
+}
+
+async function flushQueue(showToast = true) {
+  if (!isDriveConfigured()) {
+    if (showToast) openDiskSetup();
+    return;
+  }
+  if (!navigator.onLine) {
+    if (showToast) toast('Jsi offline — změny se odešlou po připojení');
+    updateSyncPill();
+    return;
+  }
+  if (state.queue.length === 0) {
+    await pullFromDrive(showToast);
+    return;
+  }
+  updateSyncPill('syncing');
+  try {
+    const payload = {
+      token: state.cfg.scriptToken,
+      action: 'batch',
+      ops: state.queue
+    };
+    const res = await fetch(state.cfg.scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Chyba zápisu');
+    state.queue = [];
+    state.data = {
+      turnaje: json.turnaje || state.data.turnaje,
+      cashgame: json.cashgame || state.data.cashgame,
+      listky: json.listky || state.data.listky,
+      isSample: false
+    };
+    state.cfg.lastSync = new Date().toLocaleString('cs-CZ');
+    saveLocalQueue();
+    saveLocalData();
+    saveLocalCfg();
+    updateSyncPill();
+    refreshAllViews();
+    if (showToast) toast('Synchronizováno s Google Diskem ✓');
+  } catch (err) {
+    updateSyncPill('err');
+    if (showToast) toast('Synchronizace selhala: ' + err.message);
+  }
+}
+
+async function pushAllToDrive() {
+  if (!isDriveConfigured()) return toast('Nejdřív vyplň URL a tajný klíč');
+  if (!confirm('Přepsat obsah Google Tabulky všemi aktuálními lokálními daty?')) return;
+  updateSyncPill('syncing');
+  try {
+    const res = await fetch(state.cfg.scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        token: state.cfg.scriptToken,
+        action: 'push_all',
+        turnaje: state.data.turnaje,
+        cashgame: state.data.cashgame,
+        listky: state.data.listky
+      })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Chyba');
+    state.queue = [];
+    state.data.isSample = false;
+    state.cfg.lastSync = new Date().toLocaleString('cs-CZ');
+    saveLocalQueue();
+    saveLocalData();
+    saveLocalCfg();
+    updateSyncPill();
+    toast('Všechna data nahrána na Google Disk ✓');
+  } catch (err) {
+    updateSyncPill('err');
+    toast('Chyba nahrávání: ' + err.message);
+  }
+}
+
+async function saveAndPullDrive() {
+  state.cfg.scriptUrl = $('cfg_script_url').value.trim();
+  state.cfg.scriptToken = $('cfg_script_token').value.trim();
+  saveLocalCfg();
+  if (!isDriveConfigured()) {
+    updateSyncPill();
+    return toast('Zadej jak URL, tak tajný klíč');
+  }
+  await pullFromDrive(true);
+}
+
+function handleSyncPillClick() {
+  if (!isDriveConfigured()) openDiskSetup();
+  else flushQueue(true);
+}
+
+window.addEventListener('online', () => {
+  if (isDriveConfigured() && state.queue.length > 0) flushQueue(true);
+});
+
+/* ---------- METRICS & BANDS ---------- */
+function getBands() {
+  const b1 = num(state.cfg.b1) || 1000;
+  const b2 = num(state.cfg.b2) || 2500;
+  const b3 = num(state.cfg.b3) || 6500;
+  return [
+    { key: 'b0', label: `Do ${b1.toLocaleString('cs-CZ')} Kč`, test: v => v < b1 },
+    { key: 'b1', label: `${b1.toLocaleString('cs-CZ')} – ${b2.toLocaleString('cs-CZ')} Kč`, test: v => v >= b1 && v < b2 },
+    { key: 'b2', label: `${b2.toLocaleString('cs-CZ')} – ${b3.toLocaleString('cs-CZ')} Kč`, test: v => v >= b2 && v < b3 },
+    { key: 'b3', label: `${b3.toLocaleString('cs-CZ')} Kč a výš`, test: v => v >= b3 }
+  ];
+}
+
+function singleEntryNominal(t) {
+  const bi = num(t.buyin_zaklad);
+  const fee = num(t.fee_zaklad);
+  if (bi + fee > 0) return bi + fee;
+  const z = Math.max(1, num(t.zivoty) || 1);
+  return Math.round(num(t.vklad_nominalni_czk) / z);
+}
+
+function bandLabelForValue(val) {
+  const bands = getBands();
+  const found = bands.find(b => b.test(val));
+  return found ? found.label : bands[bands.length - 1].label;
+}
+
+function getAllYears() {
+  const yrs = new Set();
+  state.data.turnaje.forEach(t => { if (t.datum) yrs.add(String(t.datum).slice(0, 4)); });
+  state.data.cashgame.forEach(c => { if (c.datum) yrs.add(String(c.datum).slice(0, 4)); });
+  return Array.from(yrs).filter(y => /^\d{4}$/.test(y)).sort((a, b) => b.localeCompare(a));
+}
+
+function populateYearSelects() {
+  const yrs = getAllYears();
+  ['dashYear', 'anYear'].forEach(id => {
+    const el = $(id);
+    const prev = el.value || 'ALL';
+    el.innerHTML = `<option value="ALL">Všechny roky</option>` + yrs.map(y => `<option value="${y}">${y}</option>`).join('');
+    el.value = (prev === 'ALL' || yrs.includes(prev)) ? prev : 'ALL';
+  });
+}
+
+function getTopVenues(limit = 7) {
+  const counts = {};
+  state.data.turnaje.forEach(t => { if (t.herna) counts[t.herna] = (counts[t.herna] || 0) + 1; });
+  state.data.cashgame.forEach(c => { if (c.herna) counts[c.herna] = (counts[c.herna] || 0) + 1; });
+  return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, limit).map(x => x[0]);
+}
+
+function getAllVenues() {
+  const s = new Set();
+  state.data.turnaje.forEach(t => t.herna && s.add(t.herna));
+  state.data.cashgame.forEach(c => c.herna && s.add(c.herna));
+  return Array.from(s).sort((a, b) => a.localeCompare(b, 'cs'));
+}
+
+/* ---------- DASHBOARD ---------- */
+function setDashMode(m) {
+  state.dashMode = m;
+  document.querySelectorAll('#dashModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === m));
+  renderDashboard();
+}
+
+function renderDashboard() {
+  populateYearSelects();
+  const yr = $('dashYear').value || 'ALL';
+  const env = $('dashEnv').value || 'Live';
+  const mode = state.dashMode;
+
+  const filterFn = item => {
+    if (yr !== 'ALL' && !String(item.datum || '').startsWith(yr)) return false;
+    if (env !== 'ALL' && (item.prostredi || 'Live') !== env) return false;
+    return true;
+  };
+
+  const ts = (mode === 'cg') ? [] : state.data.turnaje.filter(filterFn);
+  const cgs = (mode === 'mtt') ? [] : state.data.cashgame.filter(filterFn);
+
+  // Day 2 & Active Tickets alerts
+  const openDay2 = state.data.turnaje.filter(t => t.stav === 'Den2');
+  const d2El = $('day2Alert');
+  if (openDay2.length > 0) {
+    d2El.classList.remove('hidden');
+    d2El.innerHTML = `<span><strong>Rozehraný Den 2 (${openDay2.length}):</strong> ${esc(openDay2[0].herna)} ${esc(openDay2[0].nazev || '')} (${fmtDateCs(openDay2[0].datum)})</span>
+      <button class="btn btn-sm btn-primary" onclick="editMtt('${openDay2[0].id}')">Dopsat výsledek</button>`;
+  } else d2El.classList.add('hidden');
+
+  const activeTickets = state.data.listky.filter(l => l.stav === 'Aktivni');
+  const tkEl = $('ticketAlert');
+  if (activeTickets.length > 0) {
+    const tkSum = activeTickets.reduce((a, b) => a + num(b.hodnota_czk), 0);
+    tkEl.classList.remove('hidden');
+    tkEl.innerHTML = `<span>🎟️ <strong>Aktivní lístky v peněžence (${activeTickets.length}):</strong> hodnota ${fmtCzk(tkSum)}</span>
+      <button class="btn btn-sm btn-outline" onclick="switchTab('more');switchSubTab('tickets')">Otevřít</button>`;
+  } else tkEl.classList.add('hidden');
+
+  // Compute KPIs (Real cashflow!)
+  const mttCashIn = ts.reduce((a, t) => a + num(t.vklad_hotovost_czk), 0);
+  const mttCashOut = ts.reduce((a, t) => a + num(t.vyhra_czk), 0);
+  const mttProfit = mttCashOut - mttCashIn;
+  const mttNomIn = ts.reduce((a, t) => a + num(t.vklad_nominalni_czk), 0);
+  const mttItm = ts.filter(t => num(t.vyhra_czk) > 0 || num(t.vyhrany_listek_czk) > 0).length;
+
+  const cgProfit = cgs.reduce((a, c) => a + num(c.zisk_czk), 0);
+  const cgHours = cgs.reduce((a, c) => a + num(c.hodiny), 0);
+  const cgProfitWithH = cgs.filter(c => num(c.hodiny) > 0).reduce((a, c) => a + num(c.zisk_czk), 0);
+
+  const totalProfit = mttProfit + cgProfit;
+  let kpis = [];
+  if (mode === 'cg') {
+    const wins = cgs.filter(c => num(c.zisk_czk) > 0).length;
+    kpis = [
+      { lbl: 'Cash Game zisk', val: fmtCzk(cgProfit, true), cls: cgProfit >= 0 ? 'pos' : 'neg', sub: `${cgs.length} sessions` },
+      { lbl: 'Výherní sessions', val: cgs.length ? fmtPct(wins / cgs.length * 100) : '—', cls: '', sub: `${wins} z ${cgs.length}` },
+      { lbl: 'Průměr / session', val: cgs.length ? fmtCzk(cgProfit / cgs.length, true) : '—', cls: cgProfit >= 0 ? 'pos' : 'neg', sub: 'čistý výsledek' },
+      { lbl: 'Hodinová sazba', val: cgHours > 0 ? fmtCzk(cgProfitWithH / cgHours, true) + '/h' : '—', cls: cgProfitWithH >= 0 ? 'pos' : 'neg', sub: cgHours > 0 ? `${cgHours.toFixed(1)} h zapsáno` : 'zapisuj hodiny' }
+    ];
+  } else {
+    const roi = mttCashIn > 0 ? (mttProfit / mttCashIn * 100) : 0;
+    const itmPct = ts.length > 0 ? (mttItm / ts.length * 100) : 0;
+    const avgBi = ts.length > 0 ? (mttNomIn / ts.length) : 0;
+    kpis = [
+      { lbl: mode === 'all' ? 'Celkový zisk' : 'Zisk z turnajů', val: fmtCzk(totalProfit, true), cls: totalProfit >= 0 ? 'pos' : 'neg', sub: mode === 'all' ? `MTT ${fmtCzk(mttProfit, true)} • CG ${fmtCzk(cgProfit, true)}` : `Z kapsy: ${fmtCzk(mttCashIn)}` },
+      { lbl: 'Turnajové ROI', val: ts.length ? fmtPct(roi, true) : '—', cls: roi >= 0 ? 'pos' : 'neg', sub: `Reálný cashflow` },
+      { lbl: 'ITM %', val: ts.length ? fmtPct(itmPct) : '—', cls: '', sub: `${mttItm} z ${ts.length} turnajů` },
+      { lbl: 'Prům. turnaj (nom.)', val: ts.length ? fmtCzk(avgBi) : '—', cls: 'gold', sub: `Celkem ${ts.length + cgs.length} záznamů` }
+    ];
+  }
+
+  $('dashKpis').innerHTML = kpis.map(k => `
+    <div class="kpi">
+      <div class="kpi-label">${k.lbl}</div>
+      <div class="kpi-val ${k.cls}">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>
+  `).join('');
+
+  // Build timeline points for SVG chart
+  const events = [];
+  ts.forEach(t => events.push({
+    date: String(t.datum || ''),
+    delta: num(t.vyhra_czk) - num(t.vklad_hotovost_czk),
+    label: `${t.herna} (${t.varianta})`
+  }));
+  cgs.forEach(c => events.push({
+    date: String(c.datum || ''),
+    delta: num(c.zisk_czk),
+    label: `CG ${c.herna}`
+  }));
+  events.sort((a, b) => a.date.localeCompare(b.date));
+  renderBankrollChart(events);
+
+  // Recent sessions
+  const combined = [
+    ...ts.map(t => ({ type: 'mtt', date: t.datum, item: t })),
+    ...cgs.map(c => ({ type: 'cg', date: c.datum, item: c }))
+  ].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
+
+  $('recentList').innerHTML = combined.length
+    ? combined.map(renderSessionRow).join('')
+    : '<p class="card-sub">Žádné záznamy pro tento filtr.</p>';
+}
+
+function renderBankrollChart(events) {
+  const box = $('bankrollChart');
+  const info = $('chartInfo');
+  if (events.length === 0) {
+    box.innerHTML = '<p class="card-sub" style="padding:24px 0;text-align:center;">Zatím žádná data pro vykreslení grafu.</p>';
+    info.innerHTML = '';
+    return;
+  }
+  let cum = 0;
+  const pts = [{ x: 0, y: 0, date: events[0].date, label: 'Start' }];
+  events.forEach((e, i) => {
+    cum += e.delta;
+    pts.push({ x: i + 1, y: cum, date: e.date, label: e.label, delta: e.delta });
+  });
+
+  const W = 720, H = 220, padL = 56, padR = 14, padT = 16, padB = 26;
+  const ys = pts.map(p => p.y);
+  let minY = Math.min(0, ...ys);
+  let maxY = Math.max(0, ...ys);
+  if (minY === maxY) { minY -= 1000; maxY += 1000; }
+  const spanY = maxY - minY;
+  const sx = i => padL + (i / Math.max(1, pts.length - 1)) * (W - padL - padR);
+  const sy = v => padT + (1 - (v - minY) / spanY) * (H - padT - padB);
+
+  const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
+  const zeroY = sy(0);
+  const areaPath = `${linePath} L${sx(pts.length - 1).toFixed(1)},${zeroY.toFixed(1)} L${sx(0).toFixed(1)},${zeroY.toFixed(1)} Z`;
+  const strokeCol = cum >= 0 ? 'var(--profit)' : 'var(--loss)';
+  const fillCol = cum >= 0 ? 'rgba(61,214,140,0.18)' : 'rgba(242,116,116,0.18)';
+
+  const yTicks = [maxY, (maxY + minY) / 2, minY];
+  const gridSvg = yTicks.map(v => {
+    const yy = sy(v).toFixed(1);
+    const lbl = (Math.abs(v) >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v));
+    return `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="var(--border)" stroke-dasharray="3,4" stroke-width="1"/>
+            <text x="${padL - 8}" y="${Number(yy) + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11">${lbl}</text>`;
+  }).join('');
+
+  box.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      ${gridSvg}
+      <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="var(--text-muted)" stroke-opacity="0.45" stroke-width="1.2"/>
+      <path d="${areaPath}" fill="${fillCol}"/>
+      <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${sx(pts.length - 1).toFixed(1)}" cy="${sy(cum).toFixed(1)}" r="4.5" fill="${strokeCol}"/>
+    </svg>
+  `;
+  const peak = Math.max(...ys);
+  const low = Math.min(...ys);
+  info.innerHTML = `
+    <span>Období: <strong>${fmtDateCs(events[0].date)}</strong> – <strong>${fmtDateCs(events[events.length - 1].date)}</strong></span>
+    <span>Maximum: <strong class="pos">${fmtCzk(peak, true)}</strong> • Minimum: <strong class="${low < 0 ? 'neg' : ''}">${fmtCzk(low, true)}</strong></span>
+  `;
+}
+
+function renderSessionRow(entry) {
+  if (entry.type === 'mtt') {
+    const t = entry.item;
+    const cashProf = num(t.vyhra_czk) - num(t.vklad_hotovost_czk);
+    const badges = [
+      `<span class="badge badge-mtt">${esc(t.varianta || 'NLH')}</span>`,
+      num(t.zivoty) > 1 ? `<span class="badge">${t.zivoty}× život</span>` : '',
+      t.zdroj_vstupu === 'Listek' ? `<span class="badge badge-ticket">🎟️ Lístek</span>` : '',
+      num(t.vyhrany_listek_czk) > 0 ? `<span class="badge badge-ticket">+🎟️ ${fmtCzk(t.vyhrany_listek_czk)}</span>` : '',
+      t.satelit === 'ANO' ? `<span class="badge">Satelit</span>` : '',
+      t.stav === 'Den2' ? `<span class="badge badge-day2">Den 2</span>` : ''
+    ].filter(Boolean).join('');
+    const meta = [
+      fmtDateCs(t.datum),
+      `BI ${fmtCzk(singleEntryNominal(t))}`,
+      t.umisteni ? `${t.umisteni}. místo${t.entries ? '/' + t.entries : ''}` : '',
+      t.tagy ? t.tagy : ''
+    ].filter(Boolean).join(' • ');
+    return `
+      <div class="session-item">
+        <div class="session-main">
+          <div class="session-title">${esc(t.herna)} ${t.nazev ? `<span style="font-weight:500;color:var(--text-muted)">(${esc(t.nazev)})</span>` : ''} ${badges}</div>
+          <div class="session-meta">${esc(meta)}</div>
+          ${t.poznamka ? `<div class="session-note">${esc(t.poznamka)}</div>` : ''}
+        </div>
+        <div class="session-right">
+          <div class="session-profit ${cashProf > 0 ? 'pos' : (cashProf < 0 ? 'neg' : '')}">${fmtCzk(cashProf, true)}</div>
+          <div class="session-actions">
+            <button class="btn btn-sm btn-outline" onclick="editMtt('${t.id}')">Upravit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('Turnaje','${t.id}')">×</button>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    const c = entry.item;
+    const p = num(c.zisk_czk);
+    const meta = [
+      fmtDateCs(c.datum),
+      c.blindy || '',
+      num(c.hodiny) > 0 ? `${c.hodiny} h` : '',
+      c.tagy || ''
+    ].filter(Boolean).join(' • ');
+    return `
+      <div class="session-item">
+        <div class="session-main">
+          <div class="session-title">${esc(c.herna)} <span class="badge badge-cg">CG ${esc(c.varianta || 'NLH')}</span></div>
+          <div class="session-meta">${esc(meta)}</div>
+          ${c.poznamka ? `<div class="session-note">${esc(c.poznamka)}</div>` : ''}
+        </div>
+        <div class="session-right">
+          <div class="session-profit ${p > 0 ? 'pos' : (p < 0 ? 'neg' : '')}">${fmtCzk(p, true)}</div>
+          <div class="session-actions">
+            <button class="btn btn-sm btn-outline" onclick="editCg('${c.id}')">Upravit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('CashGame','${c.id}')">×</button>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+/* ---------- ADD / EDIT FORMS ---------- */
+function setAddType(type) {
+  state.addType = type;
+  document.querySelectorAll('#addTypeSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === type));
+  $('mttForm').classList.toggle('hidden', type !== 'mtt');
+  $('cgForm').classList.toggle('hidden', type !== 'cg');
+}
+
+function prepareAddScreen() {
+  // Populate venues datalist & quick chips
+  const allV = getAllVenues();
+  $('venueDatalist').innerHTML = allV.map(v => `<option value="${esc(v)}">`).join('');
+  const topV = getTopVenues(7);
+  $('mttVenueChips').innerHTML = topV.map(v => `<button type="button" class="chip" onclick="$('mtt_herna').value='${esc(v)}';updateMttCalc()">${esc(v)}</button>`).join('');
+  $('cgVenueChips').innerHTML = topV.map(v => `<button type="button" class="chip" onclick="$('cg_herna').value='${esc(v)}'">${esc(v)}</button>`).join('');
+  $('cgBlindChips').innerHTML = CG_BLINDS.map(b => `<button type="button" class="chip" onclick="$('cg_blindy').value='${esc(b)}'">${esc(b)}</button>`).join('');
+
+  renderTagChips('mttTagChips', MTT_TAGS, state.selectedMttTags);
+  renderTagChips('cgTagChips', CG_TAGS, state.selectedCgTags);
+  populateWalletTicketDropdown();
+
+  if (!$('mtt_id').value && !$('mtt_datum').value) $('mtt_datum').value = todayIso();
+  if (!$('cg_id').value && !$('cg_datum').value) $('cg_datum').value = todayIso();
+  updateMttCalc();
+  updateCgCalc();
+}
+
+function renderTagChips(containerId, list, selectedSet) {
+  $(containerId).innerHTML = list.map(tag => `
+    <button type="button" class="chip ${selectedSet.has(tag) ? 'active' : ''}" onclick="toggleTag('${containerId}','${tag}')">${tag}</button>
+  `).join('');
+}
+
+function toggleTag(containerId, tag) {
+  const set = containerId === 'mttTagChips' ? state.selectedMttTags : state.selectedCgTags;
+  if (set.has(tag)) set.delete(tag); else set.add(tag);
+  renderTagChips(containerId, containerId === 'mttTagChips' ? MTT_TAGS : CG_TAGS, set);
+}
+
+function setEntrySource(src) {
+  state.entrySource = src;
+  document.querySelectorAll('#entrySourceSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === src));
+  $('ticketPickWrap').classList.toggle('hidden', src !== 'Listek');
+  if (src === 'Listek') populateWalletTicketDropdown();
+  updateMttCalc();
+}
+
+function populateWalletTicketDropdown(keepId = '') {
+  const sel = $('mtt_pouzity_listek_id');
+  const active = state.data.listky.filter(l => l.stav === 'Aktivni' || (keepId && l.id === keepId));
+  if (active.length === 0) {
+    sel.innerHTML = `<option value="">— Nemáš žádný aktivní lístek —</option>`;
+  } else {
+    sel.innerHTML = `<option value="">— Vyber lístek —</option>` + active.map(l =>
+      `<option value="${l.id}">${esc(l.herna)} • ${esc(l.nazev)} (${fmtCzk(l.hodnota_czk)})</option>`
+    ).join('');
+    if (keepId) sel.value = keepId;
+  }
+}
+
+function onSelectWalletTicket() {
+  const id = $('mtt_pouzity_listek_id').value;
+  const tk = state.data.listky.find(l => l.id === id);
+  if (!tk) return;
+  if (!$('mtt_herna').value) $('mtt_herna').value = tk.herna;
+  if (!$('mtt_nazev').value) $('mtt_nazev').value = tk.nazev;
+  $('mtt_mena').value = 'CZK';
+  $('mtt_kurz').value = 1;
+  $('mtt_buyin').value = num(tk.hodnota_czk);
+  $('mtt_fee').value = 0;
+  updateMttCalc();
+}
+
+function onMttCurrencyChange() {
+  const m = $('mtt_mena').value;
+  $('mtt_kurz').value = m === 'EUR' ? state.cfg.eur : (m === 'USD' ? state.cfg.usd : 1);
+  const sym = m === 'EUR' ? '€' : (m === 'USD' ? '$' : 'Kč');
+  $('lblMttBuyin').textContent = `Základní buy-in (1 život, bez fee, v ${sym})`;
+  $('lblMttFee').textContent = `Fee (1 život, v ${sym})`;
+  $('lblMttWin').textContent = `Výhra v penězích (v ${sym})`;
+  updateMttCalc();
+}
+
+function onCgCurrencyChange() {
+  const m = $('cg_mena').value;
+  $('cg_kurz').value = m === 'EUR' ? state.cfg.eur : (m === 'USD' ? state.cfg.usd : 1);
+  updateCgCalc();
+}
+
+function setBullets(n) {
+  $('mtt_zivoty').value = n;
+  syncBulletChip();
+}
+function syncBulletChip() {
+  const n = Math.max(1, parseInt($('mtt_zivoty').value, 10) || 1);
+  document.querySelectorAll('#bulletChips .num-chip').forEach(c => c.classList.toggle('active', Number(c.dataset.b) === n));
+  updateMttCalc();
+}
+
+function toggleBoolChip(hiddenId, btnId) {
+  const cur = $(hiddenId).value === 'ANO';
+  $(hiddenId).value = cur ? 'NE' : 'ANO';
+  $(btnId).classList.toggle('active', !cur);
+}
+
+function toggleWonTicketBox() {
+  $('wonTicketBox').classList.toggle('hidden', !$('mtt_won_ticket_chk').checked);
+}
+
+function updateMttCalc() {
+  const kurz = Math.max(0.01, num($('mtt_kurz').value) || 1);
+  const bi1 = Math.round(num($('mtt_buyin').value) * kurz);
+  const fee1 = Math.round(num($('mtt_fee').value) * kurz);
+  const z = Math.max(1, parseInt($('mtt_zivoty').value, 10) || 1);
+  const feeEach = $('mtt_fee_kazdy').checked;
+
+  const totalFee = feeEach ? fee1 * z : fee1;
+  const nomIn = bi1 * z + totalFee;
+  let cashIn = nomIn;
+  if (state.entrySource === 'Listek') {
+    // 1st bullet covered by ticket; any extra re-entries paid in cash!
+    const extraBullets = Math.max(0, z - 1);
+    cashIn = extraBullets * bi1 + (feeEach ? extraBullets * fee1 : 0);
+  }
+  $('calcCashIn').textContent = fmtCzk(cashIn);
+  $('calcNomIn').textContent = fmtCzk(nomIn);
+  $('mttBandPreview').textContent = bandLabelForValue(bi1 + fee1);
+}
+
+function updateCgCalc() {
+  const kurz = Math.max(0.01, num($('cg_kurz').value) || 1);
+  const vk = Math.round(num($('cg_vklad').value) * kurz);
+  const co = Math.round(num($('cg_cashout').value) * kurz);
+  const net = co - vk;
+  const h = num($('cg_hodiny').value);
+  $('cgCalcNet').textContent = fmtCzk(net, true);
+  $('cgCalcNet').className = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
+  $('cgProfitPreview').textContent = fmtCzk(net, true);
+  $('cgCalcHourly').textContent = h > 0 ? fmtCzk(net / h, true) + '/h' : '—';
+}
+
+function saveMtt(e) {
+  e.preventDefault();
+  const isEdit = Boolean($('mtt_id').value);
+  const id = isEdit ? $('mtt_id').value : uid('T');
+  const kurz = Math.max(0.01, num($('mtt_kurz').value) || 1);
+  const bi1 = Math.round(num($('mtt_buyin').value) * kurz);
+  const fee1 = Math.round(num($('mtt_fee').value) * kurz);
+  const z = Math.max(1, parseInt($('mtt_zivoty').value, 10) || 1);
+  const feeEach = $('mtt_fee_kazdy').checked;
+  const totalFee = feeEach ? fee1 * z : fee1;
+  const nomIn = bi1 * z + totalFee;
+  const winCzk = Math.round(num($('mtt_vyhra').value) * kurz);
+
+  let cashIn = nomIn;
+  let usedTicketId = '';
+  if (state.entrySource === 'Listek') {
+    usedTicketId = $('mtt_pouzity_listek_id').value || '';
+    const extra = Math.max(0, z - 1);
+    cashIn = extra * bi1 + (feeEach ? extra * fee1 : 0);
+    if (usedTicketId) {
+      const tk = state.data.listky.find(l => l.id === usedTicketId);
+      if (tk) {
+        tk.stav = 'Pouzity';
+        tk.pouzito_v_turnaji_id = id;
+        tk.datum_pouziti = $('mtt_datum').value;
+        queueOp('upsert', 'Listky', tk);
+      }
+    }
+  }
+
+  // Handle newly won ticket
+  let wonTicketId = '';
+  let wonTicketCzk = 0;
+  if ($('mtt_won_ticket_chk').checked) {
+    wonTicketCzk = Math.round(num($('mtt_won_ticket_val').value));
+    if (wonTicketCzk > 0) {
+      // Check if editing and ticket already exists for this tournament
+      let existingTk = state.data.listky.find(l => l.zdroj_turnaj_id === id);
+      if (existingTk) {
+        existingTk.hodnota_czk = wonTicketCzk;
+        existingTk.nazev = $('mtt_won_ticket_name').value.trim() || existingTk.nazev;
+        existingTk.herna = $('mtt_herna').value.trim();
+        wonTicketId = existingTk.id;
+        queueOp('upsert', 'Listky', existingTk);
+      } else {
+        wonTicketId = uid('L');
+        const newTk = {
+          id: wonTicketId,
+          datum_vyhry: $('mtt_datum').value,
+          herna: $('mtt_herna').value.trim(),
+          nazev: $('mtt_won_ticket_name').value.trim() || 'Vyhraný lístek',
+          hodnota_czk: wonTicketCzk,
+          mena_orig: $('mtt_mena').value,
+          hodnota_orig: kurz > 1 ? Math.round(wonTicketCzk / kurz) : wonTicketCzk,
+          zdroj_turnaj_id: id,
+          stav: 'Aktivni',
+          pouzito_v_turnaji_id: '',
+          datum_pouziti: '',
+          poznamka: `Vyhráno v ${id}`
+        };
+        state.data.listky.push(newTk);
+        queueOp('upsert', 'Listky', newTk);
+      }
+    }
+  }
+
+  const tagsArr = Array.from(state.selectedMttTags);
+  if ($('mtt_satelit').value === 'ANO' && !tagsArr.includes('Satelit')) tagsArr.unshift('Satelit');
+
+  const item = {
+    id,
+    datum: $('mtt_datum').value,
+    prostredi: $('mtt_prostredi').value,
+    herna: $('mtt_herna').value.trim(),
+    varianta: $('mtt_varianta').value,
+    nazev: $('mtt_nazev').value.trim(),
+    mena: $('mtt_mena').value,
+    kurz,
+    buyin_zaklad: bi1,
+    fee_zaklad: fee1,
+    fee_za_kazdy: feeEach ? 'ANO' : 'NE',
+    zivoty: z,
+    zdroj_vstupu: state.entrySource,
+    pouzity_listek_id: usedTicketId,
+    vklad_hotovost_czk: cashIn,
+    vklad_nominalni_czk: nomIn,
+    vyhra_czk: winCzk,
+    vyhrany_listek_id: wonTicketId,
+    vyhrany_listek_czk: wonTicketCzk,
+    satelit: $('mtt_satelit').value,
+    stav: $('mtt_day2').value === 'ANO' ? 'Den2' : 'Dokonceno',
+    entries: $('mtt_entries').value ? Number($('mtt_entries').value) : '',
+    placeno: $('mtt_placeno').value ? Number($('mtt_placeno').value) : '',
+    umisteni: $('mtt_umisteni').value.trim(),
+    deal: $('mtt_deal').value,
+    tagy: tagsArr.join(', '),
+    poznamka: $('mtt_poznamka').value.trim()
+  };
+
+  const idx = state.data.turnaje.findIndex(x => x.id === id);
+  if (idx !== -1) state.data.turnaje[idx] = item;
+  else state.data.turnaje.push(item);
+
+  saveLocalData();
+  queueOp('upsert', 'Turnaje', item);
+  resetForms();
+  toast(isEdit ? 'Turnaj upraven ✓' : 'Turnaj uložen ✓');
+  switchTab('dashboard');
+}
+
+function saveCg(e) {
+  e.preventDefault();
+  const isEdit = Boolean($('cg_id').value);
+  const id = isEdit ? $('cg_id').value : uid('CG');
+  const kurz = Math.max(0.01, num($('cg_kurz').value) || 1);
+  const vk = Math.round(num($('cg_vklad').value) * kurz);
+  const co = Math.round(num($('cg_cashout').value) * kurz);
+
+  const item = {
+    id,
+    datum: $('cg_datum').value,
+    prostredi: $('cg_prostredi').value,
+    herna: $('cg_herna').value.trim(),
+    varianta: $('cg_varianta').value,
+    blindy: $('cg_blindy').value.trim(),
+    mena: $('cg_mena').value,
+    kurz,
+    vklad_czk: vk,
+    cashout_czk: co,
+    zisk_czk: co - vk,
+    hodiny: $('cg_hodiny').value ? Number($('cg_hodiny').value) : '',
+    tagy: Array.from(state.selectedCgTags).join(', '),
+    poznamka: $('cg_poznamka').value.trim()
+  };
+
+  const idx = state.data.cashgame.findIndex(x => x.id === id);
+  if (idx !== -1) state.data.cashgame[idx] = item;
+  else state.data.cashgame.push(item);
+
+  saveLocalData();
+  queueOp('upsert', 'CashGame', item);
+  resetForms();
+  toast(isEdit ? 'Cash Game upravena ✓' : 'Cash Game uložena ✓');
+  switchTab('dashboard');
+}
+
+function resetForms() {
+  $('mttForm').reset();
+  $('cgForm').reset();
+  $('mtt_id').value = '';
+  $('cg_id').value = '';
+  $('mtt_datum').value = todayIso();
+  $('cg_datum').value = todayIso();
+  $('mtt_kurz').value = 1;
+  $('cg_kurz').value = 1;
+  $('mtt_zivoty').value = 1;
+  $('mtt_satelit').value = 'NE';
+  $('mtt_deal').value = 'NE';
+  $('mtt_day2').value = 'NE';
+  ['btnToggleSat','btnToggleDeal','btnToggleDay2'].forEach(id => $(id).classList.remove('active'));
+  $('wonTicketBox').classList.add('hidden');
+  $('mtt_won_ticket_chk').checked = false;
+  $('mttFormTitle').textContent = 'Nový turnaj';
+  $('mttSaveBtn').textContent = 'Uložit turnaj';
+  $('cgFormTitle').textContent = 'Nová Cash Game session';
+  $('cgSaveBtn').textContent = 'Uložit Cash Game';
+  $('cancelEditBtn').classList.add('hidden');
+  state.selectedMttTags = new Set();
+  state.selectedCgTags = new Set();
+  setEntrySource('Hotovost');
+  onMttCurrencyChange();
+  syncBulletChip();
+  updateCgCalc();
+}
+
+function editMtt(id) {
+  const t = state.data.turnaje.find(x => x.id === id);
+  if (!t) return;
+  resetForms();
+  switchTab('add');
+  setAddType('mtt');
+  $('mtt_id').value = t.id;
+  $('mtt_datum').value = t.datum;
+  $('mtt_prostredi').value = t.prostredi || 'Live';
+  $('mtt_herna').value = t.herna || '';
+  $('mtt_varianta').value = t.varianta || 'NLH';
+  $('mtt_nazev').value = t.nazev || '';
+  $('mtt_mena').value = 'CZK';
+  $('mtt_kurz').value = 1;
+  onMttCurrencyChange();
+  $('mtt_buyin').value = num(t.buyin_zaklad);
+  $('mtt_fee').value = num(t.fee_zaklad);
+  $('mtt_fee_kazdy').checked = t.fee_za_kazdy === 'ANO';
+  setBullets(Math.max(1, num(t.zivoty) || 1));
+  setEntrySource(t.zdroj_vstupu === 'Listek' ? 'Listek' : 'Hotovost');
+  if (t.zdroj_vstupu === 'Listek') populateWalletTicketDropdown(t.pouzity_listek_id);
+  $('mtt_vyhra').value = num(t.vyhra_czk);
+
+  $('mtt_satelit').value = t.satelit === 'ANO' ? 'ANO' : 'NE';
+  $('btnToggleSat').classList.toggle('active', t.satelit === 'ANO');
+  $('mtt_deal').value = t.deal === 'ANO' ? 'ANO' : 'NE';
+  $('btnToggleDeal').classList.toggle('active', t.deal === 'ANO');
+  $('mtt_day2').value = t.stav === 'Den2' ? 'ANO' : 'NE';
+  $('btnToggleDay2').classList.toggle('active', t.stav === 'Den2');
+
+  if (num(t.vyhrany_listek_czk) > 0) {
+    $('mtt_won_ticket_chk').checked = true;
+    $('wonTicketBox').classList.remove('hidden');
+    $('mtt_won_ticket_val').value = num(t.vyhrany_listek_czk);
+    const tk = state.data.listky.find(l => l.id === t.vyhrany_listek_id);
+    $('mtt_won_ticket_name').value = tk ? tk.nazev : '';
+  }
+
+  $('mtt_entries').value = t.entries || '';
+  $('mtt_placeno').value = t.placeno || '';
+  $('mtt_umisteni').value = t.umisteni || '';
+  $('mtt_poznamka').value = t.poznamka || '';
+  state.selectedMttTags = new Set(String(t.tagy || '').split(',').map(s => s.trim()).filter(Boolean));
+  renderTagChips('mttTagChips', MTT_TAGS, state.selectedMttTags);
+
+  $('mttFormTitle').textContent = `Upravit turnaj (${t.id})`;
+  $('mttSaveBtn').textContent = 'Uložit změny';
+  $('cancelEditBtn').classList.remove('hidden');
+  updateMttCalc();
+}
+
+function editCg(id) {
+  const c = state.data.cashgame.find(x => x.id === id);
+  if (!c) return;
+  resetForms();
+  switchTab('add');
+  setAddType('cg');
+  $('cg_id').value = c.id;
+  $('cg_datum').value = c.datum;
+  $('cg_prostredi').value = c.prostredi || 'Live';
+  $('cg_herna').value = c.herna || '';
+  $('cg_varianta').value = c.varianta || 'NLH';
+  $('cg_blindy').value = c.blindy || '';
+  $('cg_mena').value = 'CZK';
+  $('cg_kurz').value = 1;
+  $('cg_vklad').value = num(c.vklad_czk);
+  $('cg_cashout').value = num(c.cashout_czk);
+  $('cg_hodiny').value = c.hodiny || '';
+  $('cg_poznamka').value = c.poznamka || '';
+  state.selectedCgTags = new Set(String(c.tagy || '').split(',').map(s => s.trim()).filter(Boolean));
+  renderTagChips('cgTagChips', CG_TAGS, state.selectedCgTags);
+
+  $('cgFormTitle').textContent = `Upravit Cash Game (${c.id})`;
+  $('cgSaveBtn').textContent = 'Uložit změny';
+  $('cancelEditBtn').classList.remove('hidden');
+  updateCgCalc();
+}
+
+function deleteItem(sheet, id) {
+  if (!confirm('Opravdu smazat tento záznam?')) return;
+  if (sheet === 'Turnaje') {
+    const t = state.data.turnaje.find(x => x.id === id);
+    if (t && t.pouzity_listek_id) {
+      const tk = state.data.listky.find(l => l.id === t.pouzity_listek_id);
+      if (tk) { tk.stav = 'Aktivni'; tk.pouzito_v_turnaji_id = ''; tk.datum_pouziti = ''; queueOp('upsert', 'Listky', tk); }
+    }
+    state.data.turnaje = state.data.turnaje.filter(x => x.id !== id);
+  } else if (sheet === 'CashGame') {
+    state.data.cashgame = state.data.cashgame.filter(x => x.id !== id);
+  } else if (sheet === 'Listky') {
+    state.data.listky = state.data.listky.filter(x => x.id !== id);
+  }
+  saveLocalData();
+  queueOp('delete', sheet, id);
+  refreshAllViews();
+  toast('Záznam smazán');
+}
+
+/* ---------- ANALYTICS ---------- */
+function aggTournaments(list) {
+  let n = list.length, nomIn = 0, cashIn = 0, valOut = 0, cashOut = 0, itm = 0;
+  list.forEach(t => {
+    nomIn += num(t.vklad_nominalni_czk);
+    cashIn += num(t.vklad_hotovost_czk);
+    cashOut += num(t.vyhra_czk);
+    valOut += num(t.vyhra_czk) + num(t.vyhrany_listek_czk);
+    if (num(t.vyhra_czk) > 0 || num(t.vyhrany_listek_czk) > 0) itm++;
+  });
+  const profit = valOut - nomIn;
+  const roi = nomIn > 0 ? (profit / nomIn * 100) : 0;
+  const itmPct = n > 0 ? (itm / n * 100) : 0;
+  return { n, nomIn, cashIn, valOut, cashOut, profit, roi, itm, itmPct };
+}
+
+function renderBarCell(profit, maxAbs) {
+  const pct = maxAbs > 0 ? Math.min(100, Math.abs(profit) / maxAbs * 100) : 0;
+  const col = profit >= 0 ? 'var(--profit)' : 'var(--loss)';
+  return `<span class="bar-bg"><span class="bar-fill" style="width:${pct.toFixed(1)}%;background:${col};"></span></span>`;
+}
+
+function sortVenueBy(col) {
+  if (state.venueSort.col === col) state.venueSort.dir *= -1;
+  else { state.venueSort.col = col; state.venueSort.dir = -1; }
+  renderAnalytics();
+}
+
+function renderAnalytics() {
+  populateYearSelects();
+  const yr = $('anYear').value || 'ALL';
+  const env = $('anEnv').value || 'Live';
+  const vr = $('anVar').value || 'ALL';
+  const incSat = $('anIncSat').checked;
+
+  const baseFilter = item => {
+    if (yr !== 'ALL' && !String(item.datum || '').startsWith(yr)) return false;
+    if (env !== 'ALL' && (item.prostredi || 'Live') !== env) return false;
+    if (vr !== 'ALL' && (item.varianta || 'NLH') !== vr) return false;
+    return true;
+  };
+
+  const allT = state.data.turnaje.filter(baseFilter);
+  const ts = incSat ? allT : allT.filter(t => t.satelit !== 'ANO');
+  const cgs = state.data.cashgame.filter(baseFilter);
+
+  // 1. Buy-in bands
+  const bands = getBands();
+  const bandRows = bands.map(b => {
+    const sub = ts.filter(t => b.test(singleEntryNominal(t)));
+    return { label: b.label, ...aggTournaments(sub) };
+  });
+  const maxBandAbs = Math.max(1, ...bandRows.map(r => Math.abs(r.profit)));
+  $('anBuyinTable').innerHTML = `
+    <table>
+      <thead><tr><th>Pásmo buy-inu</th><th class="num">Her</th><th class="num">Nom. vklad</th><th class="num">Zisk</th><th class="num">ROI</th><th class="num">ITM %</th><th></th></tr></thead>
+      <tbody>
+        ${bandRows.map(r => `
+          <tr>
+            <td><strong>${esc(r.label)}</strong></td>
+            <td class="num">${r.n}</td>
+            <td class="num">${fmtCzk(r.nomIn)}</td>
+            <td class="num ${r.profit >= 0 ? 'pos' : 'neg'}"><strong>${fmtCzk(r.profit, true)}</strong></td>
+            <td class="num ${r.roi >= 0 ? 'pos' : 'neg'}">${r.n ? fmtPct(r.roi, true) : '—'}</td>
+            <td class="num">${r.n ? fmtPct(r.itmPct) : '—'}</td>
+            <td>${renderBarCell(r.profit, maxBandAbs)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>`;
+
+  // 2. Venue breakdown (sortable)
+  const vMap = {};
+  ts.forEach(t => { const k = t.herna || 'Neznámá'; (vMap[k] = vMap[k] || []).push(t); });
+  let vRows = Object.entries(vMap).map(([label, list]) => ({ label, ...aggTournaments(list) }));
+  const { col, dir } = state.venueSort;
+  vRows.sort((a, b) => col === 'label' ? a.label.localeCompare(b.label, 'cs') * dir : (a[col] - b[col]) * dir);
+  const maxVAbs = Math.max(1, ...vRows.map(r => Math.abs(r.profit)));
+  const arrow = c => state.venueSort.col === c ? (dir < 0 ? ' ↓' : ' ↑') : '';
+  $('anVenueTable').innerHTML = vRows.length ? `
+    <table>
+      <thead><tr>
+        <th onclick="sortVenueBy('label')">Herna${arrow('label')}</th>
+        <th class="num" onclick="sortVenueBy('n')">Her${arrow('n')}</th>
+        <th class="num" onclick="sortVenueBy('nomIn')">Nom. vklad${arrow('nomIn')}</th>
+        <th class="num" onclick="sortVenueBy('profit')">Zisk${arrow('profit')}</th>
+        <th class="num" onclick="sortVenueBy('roi')">ROI${arrow('roi')}</th>
+        <th class="num" onclick="sortVenueBy('itmPct')">ITM %${arrow('itmPct')}</th>
+        <th></th>
+      </tr></thead>
+      <tbody>
+        ${vRows.map(r => `
+          <tr>
+            <td><strong>${esc(r.label)}</strong></td>
+            <td class="num">${r.n}</td>
+            <td class="num">${fmtCzk(r.nomIn)}</td>
+            <td class="num ${r.profit >= 0 ? 'pos' : 'neg'}"><strong>${fmtCzk(r.profit, true)}</strong></td>
+            <td class="num ${r.roi >= 0 ? 'pos' : 'neg'}">${fmtPct(r.roi, true)}</td>
+            <td class="num">${fmtPct(r.itmPct)}</td>
+            <td>${renderBarCell(r.profit, maxVAbs)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>` : '<p class="card-sub">Žádné turnaje pro vybraný filtr.</p>';
+
+  // 3. Satellites & Tickets
+  const sats = allT.filter(t => t.satelit === 'ANO');
+  const satIn = sats.reduce((a, t) => a + num(t.vklad_hotovost_czk), 0);
+  const satTkVal = sats.reduce((a, t) => a + num(t.vyhrany_listek_czk) + num(t.vyhra_czk), 0);
+  const satWonCnt = sats.filter(t => num(t.vyhrany_listek_czk) > 0 || num(t.vyhra_czk) > 0).length;
+  const satProf = satTkVal - satIn;
+  const satRoi = satIn > 0 ? (satProf / satIn * 100) : 0;
+  const activeTk = state.data.listky.filter(l => l.stav === 'Aktivni');
+  $('anSatBlock').innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:0;">
+      <div class="kpi"><div class="kpi-label">Satelitů</div><div class="kpi-val">${sats.length}</div><div class="kpi-sub">Úspěšných: ${satWonCnt} (${sats.length ? fmtPct(satWonCnt/sats.length*100) : '—'})</div></div>
+      <div class="kpi"><div class="kpi-label">Vloženo do kvald</div><div class="kpi-val">${fmtCzk(satIn)}</div><div class="kpi-sub">Z kapsy</div></div>
+      <div class="kpi"><div class="kpi-label">Hodnota vyhraných lístků</div><div class="kpi-val gold">${fmtCzk(satTkVal)}</div><div class="kpi-sub">Zisk: ${fmtCzk(satProf, true)}</div></div>
+      <div class="kpi"><div class="kpi-label">ROI satelitů</div><div class="kpi-val ${satRoi >= 0 ? 'pos' : 'neg'}">${sats.length ? fmtPct(satRoi, true) : '—'}</div><div class="kpi-sub">Aktivní lístky: ${activeTk.length}</div></div>
+    </div>`;
+
+  // 4. Bullets impact
+  const bGroups = [
+    { label: '1 život (bez re-entry)', list: ts.filter(t => (num(t.zivoty) || 1) === 1) },
+    { label: '2 životy (1× re-entry)', list: ts.filter(t => num(t.zivoty) === 2) },
+    { label: '3+ životů', list: ts.filter(t => num(t.zivoty) >= 3) }
+  ];
+  $('anBulletsTable').innerHTML = `
+    <table>
+      <thead><tr><th>Vstupy</th><th class="num">Her</th><th class="num">Zisk</th><th class="num">ROI</th><th class="num">ITM %</th></tr></thead>
+      <tbody>
+        ${bGroups.map(g => {
+          const s = aggTournaments(g.list);
+          return `<tr><td><strong>${g.label}</strong></td><td class="num">${s.n}</td><td class="num ${s.profit>=0?'pos':'neg'}">${fmtCzk(s.profit,true)}</td><td class="num ${s.roi>=0?'pos':'neg'}">${s.n?fmtPct(s.roi,true):'—'}</td><td class="num">${s.n?fmtPct(s.itmPct):'—'}</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+
+  // 5. Variants
+  const varMap = {};
+  ts.forEach(t => { const k = t.varianta || 'NLH'; (varMap[k] = varMap[k] || []).push(t); });
+  $('anVariantTable').innerHTML = `
+    <table>
+      <thead><tr><th>Varianta</th><th class="num">Her</th><th class="num">Zisk</th><th class="num">ROI</th><th class="num">ITM %</th></tr></thead>
+      <tbody>
+        ${Object.entries(varMap).map(([k, list]) => {
+          const s = aggTournaments(list);
+          return `<tr><td><strong>${esc(k)}</strong></td><td class="num">${s.n}</td><td class="num ${s.profit>=0?'pos':'neg'}">${fmtCzk(s.profit,true)}</td><td class="num ${s.roi>=0?'pos':'neg'}">${fmtPct(s.roi,true)}</td><td class="num">${fmtPct(s.itmPct)}</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+
+  // 6. Tags
+  const tagMap = {};
+  ts.forEach(t => {
+    String(t.tagy || '').split(',').map(s => s.trim()).filter(Boolean).forEach(tag => {
+      (tagMap[tag] = tagMap[tag] || []).push(t);
+    });
+  });
+  const tagRows = Object.entries(tagMap).map(([label, list]) => ({ label, ...aggTournaments(list) })).sort((a, b) => b.n - a.n);
+  $('anTagsTable').innerHTML = tagRows.length ? `
+    <table>
+      <thead><tr><th>Štítek</th><th class="num">Her</th><th class="num">Nom. vklad</th><th class="num">Zisk</th><th class="num">ROI</th><th class="num">ITM %</th></tr></thead>
+      <tbody>
+        ${tagRows.map(r => `
+          <tr>
+            <td><span class="badge badge-mtt">${esc(r.label)}</span></td>
+            <td class="num">${r.n}</td>
+            <td class="num">${fmtCzk(r.nomIn)}</td>
+            <td class="num ${r.profit>=0?'pos':'neg'}"><strong>${fmtCzk(r.profit,true)}</strong></td>
+            <td class="num ${r.roi>=0?'pos':'neg'}">${fmtPct(r.roi,true)}</td>
+            <td class="num">${fmtPct(r.itmPct)}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>` : '<p class="card-sub">Zatím žádné štítky u vybraných turnajů.</p>';
+
+  // 7. Cash Game Breakdown
+  if (!cgs.length) {
+    $('anCgBlock').innerHTML = '<p class="card-sub">Žádné Cash Game sessions pro tento filtr.</p>';
+  } else {
+    const cgByVenue = {};
+    cgs.forEach(c => {
+      const k = `${c.herna || '?'} • ${c.varianta || 'NLH'} ${c.blindy || ''}`.trim();
+      (cgByVenue[k] = cgByVenue[k] || []).push(c);
+    });
+    const rows = Object.entries(cgByVenue).map(([k, list]) => {
+      const profit = list.reduce((a, c) => a + num(c.zisk_czk), 0);
+      const hrs = list.reduce((a, c) => a + num(c.hodiny), 0);
+      const profH = list.filter(c => num(c.hodiny) > 0).reduce((a, c) => a + num(c.zisk_czk), 0);
+      return { k, n: list.length, profit, hrs, hourly: hrs > 0 ? profH / hrs : null };
+    }).sort((a, b) => b.profit - a.profit);
+    $('anCgBlock').innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Herna &amp; hra</th><th class="num">Sessions</th><th class="num">Čistý zisk</th><th class="num">Prům./session</th><th class="num">Kč / hod</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><strong>${esc(r.k)}</strong></td>
+                <td class="num">${r.n}</td>
+                <td class="num ${r.profit>=0?'pos':'neg'}"><strong>${fmtCzk(r.profit,true)}</strong></td>
+                <td class="num ${r.profit>=0?'pos':'neg'}">${fmtCzk(r.profit/r.n,true)}</td>
+                <td class="num">${r.hourly !== null ? fmtCzk(r.hourly, true) + '/h' : '—'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+}
+
+/* ---------- HISTORY & TICKET WALLET ---------- */
+function renderHistory() {
+  const q = ($('histSearch').value || '').toLowerCase().trim();
+  const type = $('histType').value || 'all';
+  let items = [];
+  if (type !== 'cg') state.data.turnaje.forEach(t => items.push({ type: 'mtt', date: t.datum, item: t }));
+  if (type !== 'mtt') state.data.cashgame.forEach(c => items.push({ type: 'cg', date: c.datum, item: c }));
+  if (q) {
+    items = items.filter(e => {
+      const x = e.item;
+      const hay = [x.herna, x.nazev, x.varianta, x.blindy, x.tagy, x.poznamka, x.datum].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  $('historyList').innerHTML = items.length
+    ? items.map(renderSessionRow).join('')
+    : '<p class="card-sub">Nic nenalezeno.</p>';
+}
+
+function toggleManualTicketForm() {
+  const f = $('manualTicketForm');
+  f.classList.toggle('hidden');
+  if (!f.classList.contains('hidden')) $('tk_datum').value = todayIso();
+}
+
+function saveManualTicket(e) {
+  e.preventDefault();
+  const tk = {
+    id: uid('L'),
+    datum_vyhry: $('tk_datum').value,
+    herna: $('tk_herna').value.trim(),
+    nazev: $('tk_nazev').value.trim(),
+    hodnota_czk: Math.round(num($('tk_hodnota').value)),
+    mena_orig: 'CZK',
+    hodnota_orig: Math.round(num($('tk_hodnota').value)),
+    zdroj_turnaj_id: '',
+    stav: 'Aktivni',
+    pouzito_v_turnaji_id: '',
+    datum_pouziti: '',
+    poznamka: 'Přidáno ručně'
+  };
+  state.data.listky.push(tk);
+  saveLocalData();
+  queueOp('upsert', 'Listky', tk);
+  $('manualTicketForm').reset();
+  $('manualTicketForm').classList.add('hidden');
+  renderTicketWallet();
+  toast('Lístek přidán do peněženky 🎟️');
+}
+
+function useTicketNow(ticketId) {
+  resetForms();
+  switchTab('add');
+  setAddType('mtt');
+  setEntrySource('Listek');
+  populateWalletTicketDropdown(ticketId);
+  $('mtt_pouzity_listek_id').value = ticketId;
+  onSelectWalletTicket();
+  toast('Lístek předvyplněn — doplň jen výsledek!');
+}
+
+function renderTicketWallet() {
+  const list = [...state.data.listky].sort((a, b) => {
+    if (a.stav === 'Aktivni' && b.stav !== 'Aktivni') return -1;
+    if (a.stav !== 'Aktivni' && b.stav === 'Aktivni') return 1;
+    return String(b.datum_vyhry).localeCompare(String(a.datum_vyhry));
+  });
+  $('ticketWalletList').innerHTML = list.length ? list.map(l => `
+    <div class="session-item">
+      <div class="session-main">
+        <div class="session-title">
+          ${esc(l.nazev)}
+          <span class="badge ${l.stav === 'Aktivni' ? 'badge-ticket' : ''}">${l.stav === 'Aktivni' ? 'Aktivní' : (l.stav === 'Pouzity' ? 'Použitý' : esc(l.stav))}</span>
+        </div>
+        <div class="session-meta">${esc(l.herna)} • Získáno ${fmtDateCs(l.datum_vyhry)}${l.pouzito_v_turnaji_id ? ' • Použito ' + fmtDateCs(l.datum_pouziti) : ''}</div>
+      </div>
+      <div class="session-right">
+        <div class="session-profit gold">${fmtCzk(l.hodnota_czk)}</div>
+        <div class="session-actions">
+          ${l.stav === 'Aktivni' ? `<button class="btn btn-sm btn-primary" onclick="useTicketNow('${l.id}')">Použít</button>` : ''}
+          <button class="btn btn-sm btn-danger" onclick="deleteItem('Listky','${l.id}')">×</button>
+        </div>
+      </div>
+    </div>`).join('') : '<p class="card-sub">Peněženka lístků je prázdná.</p>';
+}
+
+/* ---------- SETTINGS & EXPORT/IMPORT ---------- */
+function fillSettingsInputs() {
+  $('cfg_script_url').value = state.cfg.scriptUrl || '';
+  $('cfg_script_token').value = state.cfg.scriptToken || '';
+  $('cfg_b1').value = state.cfg.b1;
+  $('cfg_b2').value = state.cfg.b2;
+  $('cfg_b3').value = state.cfg.b3;
+  $('cfg_eur').value = state.cfg.eur;
+  $('cfg_usd').value = state.cfg.usd;
+  updateSyncPill();
+}
+
+function saveSettings() {
+  const b1 = Math.max(100, num($('cfg_b1').value) || 1000);
+  const b2 = Math.max(b1 + 100, num($('cfg_b2').value) || 2500);
+  const b3 = Math.max(b2 + 100, num($('cfg_b3').value) || 6500);
+  state.cfg.b1 = b1; state.cfg.b2 = b2; state.cfg.b3 = b3;
+  state.cfg.eur = Math.max(1, num($('cfg_eur').value) || 25);
+  state.cfg.usd = Math.max(1, num($('cfg_usd').value) || 23);
+  saveLocalCfg();
+  toast('Nastavení uloženo ✓');
+  refreshAllViews();
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function exportCsv(which) {
+  const rows = state.data[which] || [];
+  if (!rows.length) return toast('Žádná data k exportu');
+  const cols = Object.keys(rows[0]);
+  const csvEsc = v => {
+    const s = String(v === null || v === undefined ? '' : v);
+    return (s.includes(';') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const lines = [cols.join(';'), ...rows.map(r => cols.map(c => csvEsc(r[c])).join(';'))];
+  // UTF-8 BOM so Czech Excel opens diacritics cleanly
+  downloadBlob('\uFEFF' + lines.join('\r\n'), `salamander_poker_${which}_${todayIso()}.csv`, 'text/csv;charset=utf-8');
+  toast(`CSV (${which}) staženo ✓`);
+}
+
+function exportJson() {
+  downloadBlob(JSON.stringify(state.data, null, 2), `salamander_poker_zaloha_${todayIso()}.json`, 'application/json');
+  toast('JSON záloha stažena ✓');
+}
+
+function importJson(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!Array.isArray(parsed.turnaje)) throw new Error('Chybí pole turnaje');
+      state.data = {
+        turnaje: parsed.turnaje || [],
+        cashgame: parsed.cashgame || [],
+        listky: parsed.listky || [],
+        isSample: false
+      };
+      saveLocalData();
+      refreshAllViews();
+      toast('Záloha obnovena ✓');
+    } catch (err) {
+      toast('Neplatný JSON soubor: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function loadSampleData() {
+  if (!confirm('Načíst lokálně vyčištěná ukázková data (2018–2024)?')) return;
+  state.data = {
+    turnaje: JSON.parse(JSON.stringify(SAMPLE_DATA.turnaje)),
+    cashgame: JSON.parse(JSON.stringify(SAMPLE_DATA.cashgame)),
+    listky: JSON.parse(JSON.stringify(SAMPLE_DATA.listky)),
+    isSample: true
+  };
+  saveLocalData();
+  refreshAllViews();
+  toast('Ukázková data načtena ✓');
+}
+
+function clearLocalData() {
+  if (!confirm('Smazat všechna lokální data v prohlížeči? (Google Tabulku na Disku to nesmaže.)')) return;
+  state.data = { turnaje: [], cashgame: [], listky: [], isSample: false };
+  state.queue = [];
+  saveLocalData();
+  saveLocalQueue();
+  refreshAllViews();
+  toast('Lokální data vymazána');
+}
+
+function refreshAllViews() {
+  updateSyncPill();
+  renderDashboard();
+  renderAnalytics();
+  renderHistory();
+  renderTicketWallet();
+}
+
+/* ---------- INIT ---------- */
+loadLocal();
+prepareAddScreen();
+refreshAllViews();
+
+if (isDriveConfigured() && navigator.onLine) {
+  if (state.queue.length > 0) flushQueue(false);
+  else pullFromDrive(false);
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
