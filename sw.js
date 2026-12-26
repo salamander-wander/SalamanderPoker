@@ -1,10 +1,9 @@
-const CACHE_NAME = 'salamander-poker-v1';
+const CACHE_NAME = 'salamander-poker-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './icon.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -23,7 +22,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  // Never cache Google Apps Script API calls
   if (url.includes('script.google.com') || url.includes('googleusercontent.com')) {
     return;
   }

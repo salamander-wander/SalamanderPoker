@@ -1,27 +1,27 @@
 {
-  "name": "Salamander Poker — Tracker & Analýzy",
+  "name": "Salamander Poker — Live Tracker",
   "short_name": "Salamander Poker",
-  "description": "Osobní pokerový deník pro turnaje, cash game, satelity a peněženku lístků se synchronizací na Google Disk.",
+  "description": "Osobní live pokerový deník: turnaje, stopky na cash game, vedlejší výdaje, adresář hráčů, satelity a online kvaldy na live.",
   "id": "/SalamanderPoker/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b1914",
-  "theme_color": "#0f3d2e",
+  "background_color": "#08080a",
+  "theme_color": "#0e0e12",
   "lang": "cs",
   "icons": [
     {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "./icon.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "./icon.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "maskable"
     }
   ]
 }
