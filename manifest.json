@@ -1,7 +1,7 @@
 {
   "name": "Salamander Poker — Live Tracker",
   "short_name": "Salamander Poker",
-  "description": "Osobní live pokerový deník: turnaje, stopky na cash game, vedlejší výdaje, adresář hráčů, satelity a online kvaldy na live.",
+  "description": "Personal live poker tracker (CZ / EN): tournaments, cash game stopwatch, side expenses, player notes with local photos & Excel/ZIP export.",
   "id": "/SalamanderPoker/",
   "start_url": "./index.html",
   "scope": "./",

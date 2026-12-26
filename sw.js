@@ -1,7 +1,9 @@
-const CACHE_NAME = 'salamander-poker-v4.1';
+const CACHE_NAME = 'salamander-poker-v5';
 const ASSETS = [
   './',
   './index.html',
+  './i18n.js',
+  './media.js',
   './manifest.json',
   './icon.jpg'
 ];
