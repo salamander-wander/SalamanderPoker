@@ -433,6 +433,135 @@ tr:last-child td { border-bottom: none; }
 }
 .zoom-row input[type="range"] { flex: 1; accent-color: var(--accent); }
 
+
+/* Desktop Sidebar divider & hide redundant mobile subtabs on PC */
+.side-sep { height: 1px; background: var(--border); margin: 6px 4px; }
+@media (min-width: 860px) {
+  .sidebar { overflow-y: auto; }
+  .subtabs { display: none; }
+}
+
+/* Custom Date Input (DD.MM.YYYY) + Calendar Popover */
+.date-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.date-input-wrap input.date-display {
+  width: 100%;
+  padding-right: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.date-input-wrap input.date-display.invalid {
+  border-color: var(--loss);
+}
+.date-cal-btn {
+  position: absolute;
+  right: 5px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  transition: border-color 0.15s, background 0.15s;
+}
+.date-cal-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cal-popover {
+  position: fixed;
+  z-index: 140;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65);
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.cal-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cal-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cal-selects {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.cal-selects select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  min-width: 0;
+}
+.cal-selects select:first-child { flex: 1.3; }
+.cal-selects select:last-child { flex: 0.9; }
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+.cal-dow {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  padding: 4px 0;
+  text-transform: uppercase;
+}
+.cal-day {
+  height: 34px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+}
+.cal-day:hover { background: var(--accent-soft); color: var(--accent); }
+.cal-day.other { color: var(--text-muted); opacity: 0.38; }
+.cal-day.today { border: 1px solid var(--accent); color: var(--accent); }
+.cal-day.selected { background: var(--accent); color: #0b0b0d; font-weight: 900; }
+.cal-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
 /* Currency editor rows */
 .curr-row {
   display: grid; grid-template-columns: 78px 1fr 110px 36px; gap: 8px; align-items: center;
@@ -474,30 +603,52 @@ tr:last-child td { border-bottom: none; }
 </head>
 <body>
 <div class="app-shell">
-  <!-- Desktop Sidebar -->
+  <!-- Desktop Sidebar (all sections directly visible on PC, no 3-dots) -->
   <aside class="sidebar">
     <div class="brand" style="margin-bottom:14px;padding:0 6px;">
       <img src="./icon.jpg" alt="Salamander Poker" class="brand-logo" onerror="this.style.display='none'">
       <span>Salamander <em>Poker</em> <span class="brand-club">♣</span></span>
     </div>
-    <button class="side-link active" data-tab="dashboard" onclick="switchTab('dashboard')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+    <button class="side-link active" data-side="dashboard" onclick="switchTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
       <span data-i18n="nav_dashboard">Přehled</span>
     </button>
-    <button class="side-link" data-tab="add" onclick="switchTab('add')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <button class="side-link" data-side="add" onclick="switchTab('add')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
       <span data-i18n="nav_add_full">Přidat hru</span>
     </button>
-    <button class="side-link" data-tab="analytics" onclick="switchTab('analytics')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <button class="side-link" data-side="analytics" onclick="switchTab('analytics')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
       <span data-i18n="nav_analytics">Analýzy</span>
     </button>
-    <button class="side-link" data-tab="more" onclick="switchTab('more')">
-      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>
-      <span data-i18n="nav_more_full">Hráči, Historie &amp; Disk</span>
+    <div class="side-sep"></div>
+    <button class="side-link" data-side="history" onclick="openMoreSub('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      <span data-i18n="side_history">Historie</span>
     </button>
-    <div style="margin-top:auto;font-size:12px;color:var(--text-muted);padding:8px 6px;" data-i18n="footer_version">
-      ♣ Live Poker Tracker • PWA v5.0
+    <button class="side-link" data-side="players" onclick="openMoreSub('players')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span data-i18n="side_players">Hráči</span>
+    </button>
+    <button class="side-link" data-side="tickets" onclick="openMoreSub('tickets')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
+      <span data-i18n="side_tickets">Lístky &amp; Kvaldy</span>
+    </button>
+    <div class="side-sep"></div>
+    <button class="side-link" data-side="cloud" onclick="openMoreSub('cloud')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+      <span data-i18n="side_cloud">Cloud</span>
+    </button>
+    <button class="side-link" data-side="backup" onclick="openMoreSub('backup')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span data-i18n="side_backup">Záloha</span>
+    </button>
+    <button class="side-link" data-side="settings" onclick="openMoreSub('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="side_settings">Nastavení</span>
+    </button>
+    <div style="margin-top:auto;font-size:12px;color:var(--text-muted);padding:10px 6px 2px;" data-i18n="footer_version">
+      ♣ Live Poker Tracker • PWA v5.1
     </div>
   </aside>
 
@@ -602,7 +753,7 @@ tr:last-child td { border-bottom: none; }
           <div class="form-grid form-grid-2">
             <div class="field">
               <label data-i18n="lbl_date">Datum</label>
-              <input type="date" id="mtt_datum" required>
+              <div class="date-input-wrap"><input type="text" id="mtt_datum_display" class="date-display" inputmode="numeric" autocomplete="off" maxlength="10" data-i18n-ph="ph_date" placeholder="DD.MM.RRRR" oninput="onDateTextInput('mtt_datum')" onblur="onDateTextBlur('mtt_datum')" required><button type="button" class="date-cal-btn" onclick="openDatePicker('mtt_datum', this)" data-i18n-title="tip_pick_date" title="Vybrat datum z kalendáře">📅</button><input type="hidden" id="mtt_datum"></div>
             </div>
             <div class="field">
               <label data-i18n="lbl_variant">Varianta</label>
@@ -887,7 +1038,7 @@ tr:last-child td { border-bottom: none; }
             <div class="form-grid form-grid-2">
               <div class="field">
                 <label data-i18n="lbl_date">Datum</label>
-                <input type="date" id="cg_datum" required>
+                <div class="date-input-wrap"><input type="text" id="cg_datum_display" class="date-display" inputmode="numeric" autocomplete="off" maxlength="10" data-i18n-ph="ph_date" placeholder="DD.MM.RRRR" oninput="onDateTextInput('cg_datum')" onblur="onDateTextBlur('cg_datum')" required><button type="button" class="date-cal-btn" onclick="openDatePicker('cg_datum', this)" data-i18n-title="tip_pick_date" title="Vybrat datum z kalendáře">📅</button><input type="hidden" id="cg_datum"></div>
               </div>
               <div class="field">
                 <label data-i18n="lbl_variant">Varianta</label>
@@ -1191,7 +1342,7 @@ tr:last-child td { border-bottom: none; }
               </div>
 
               <div class="form-grid form-grid-2 mt-12">
-                <div class="field"><label data-i18n="lbl_date">Datum</label><input type="date" id="tk_datum" required></div>
+                <div class="field"><label data-i18n="lbl_date">Datum</label><div class="date-input-wrap"><input type="text" id="tk_datum_display" class="date-display" inputmode="numeric" autocomplete="off" maxlength="10" data-i18n-ph="ph_date" placeholder="DD.MM.RRRR" oninput="onDateTextInput('tk_datum')" onblur="onDateTextBlur('tk_datum')" required><button type="button" class="date-cal-btn" onclick="openDatePicker('tk_datum', this)" data-i18n-title="tip_pick_date" title="Vybrat datum z kalendáře">📅</button><input type="hidden" id="tk_datum"></div></div>
                 <div class="field"><label data-i18n="lbl_tk_venue">Cílová herna / festival</label><input type="text" id="tk_herna" list="venueDatalist" placeholder="Rozvadov, Malta, Kings Prague" required></div>
               </div>
 
@@ -1430,8 +1581,26 @@ tr:last-child td { border-bottom: none; }
     <div id="lightboxName" class="card-title" style="margin-bottom:10px;color:var(--accent);"></div>
     <img id="lightboxImg" style="width:100%;max-width:340px;border-radius:12px;border:1.5px solid var(--accent);display:block;margin:0 auto;" alt="Player">
     <div class="mt-12">
-      <button type="button" class="btn btn-sm btn-outline" onclick="closePhotoLightbox()" data-i18n="btn_cancel">Zrušit</button>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closePhotoLightbox()" data-i18n="cal_close">Zavřít</button>
     </div>
+  </div>
+</div>
+
+<!-- Custom Localized Calendar Popover (DD.MM.RRRR / DD.MM.YYYY, Mon-Sun) -->
+<div id="calPopover" class="cal-popover hidden" onclick="event.stopPropagation()">
+  <div class="cal-head">
+    <button type="button" class="cal-nav-btn" onclick="calStepMonth(-1)">‹</button>
+    <div class="cal-selects">
+      <select id="calMonthSel" onchange="calJumpMonthYear()"></select>
+      <select id="calYearSel" onchange="calJumpMonthYear()"></select>
+    </div>
+    <button type="button" class="cal-nav-btn" onclick="calStepMonth(1)">›</button>
+  </div>
+  <div id="calDowRow" class="cal-grid"></div>
+  <div id="calDaysGrid" class="cal-grid" style="margin-top:4px;"></div>
+  <div class="cal-foot">
+    <button type="button" class="btn btn-xs btn-outline" onclick="calSelectToday()" data-i18n="cal_today">Dnes</button>
+    <button type="button" class="btn btn-xs btn-outline" onclick="closeDatePicker()" data-i18n="cal_close">Zavřít</button>
   </div>
 </div>
 
@@ -1518,7 +1687,7 @@ const fmtPct = (v, plus = false) => {
 const fmtDateCs = iso => {
   if (!iso || !String(iso).includes('-')) return iso || '';
   const [y, m, d] = String(iso).slice(0, 10).split('-');
-  if (currentLang === 'en') return `${y}-${m}-${d}`;
+  if (currentLang === 'en') return `${d}.${m}.${y}`;
   return `${Number(d)}. ${Number(m)}. ${y}`;
 };
 const fmtHMS = ms => {
@@ -1542,6 +1711,7 @@ function toast(msg) {
 
 function onLanguageChanged() {
   populateAllCurrencySelects();
+  if (!$('calPopover').classList.contains('hidden')) renderCalPopover();
   onMttCurrencyChange();
   onCgCurrencyChange();
   renderGroupedTags('mttTagGroups', MTT_TAG_GROUPS, state.selectedMttTags, 'mtt');
@@ -1688,9 +1858,20 @@ function toggleTheme() {
 }
 
 /* ---------- NAVIGATION ---------- */
+let currentTab = 'dashboard';
+let currentSubTab = 'history';
+
+function syncNavHighlights() {
+  document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab === currentTab));
+  const activeSideKey = (currentTab === 'more') ? currentSubTab : currentTab;
+  document.querySelectorAll('[data-side]').forEach(el => el.classList.toggle('active', el.dataset.side === activeSideKey));
+}
+
 function switchTab(tab) {
+  currentTab = tab;
+  closeDatePicker();
   ['dashboard','add','analytics','more'].forEach(k => $('tab-' + k).classList.toggle('hidden', k !== tab));
-  document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  syncNavHighlights();
   if (tab === 'dashboard') renderDashboard();
   if (tab === 'add') prepareAddScreen();
   if (tab === 'analytics') renderAnalytics();
@@ -1699,18 +1880,226 @@ function switchTab(tab) {
 }
 
 function switchSubTab(sub) {
+  currentSubTab = sub;
+  closeDatePicker();
   ['history','players','tickets','cloud','backup','settings'].forEach(s => $('sub-' + s).classList.toggle('hidden', s !== sub));
   document.querySelectorAll('[data-sub]').forEach(el => el.classList.toggle('active', el.dataset.sub === sub));
+  syncNavHighlights();
   if (sub === 'history') renderHistory();
   if (sub === 'players') renderPlayers();
   if (sub === 'tickets') renderTicketWallet();
   if (sub === 'cloud' || sub === 'backup' || sub === 'settings') fillSettingsInputs();
 }
 
-function openFullHistory() { switchTab('more'); switchSubTab('history'); }
-function openDiskSetup() { switchTab('more'); switchSubTab('cloud'); }
-function openPlayersQuick() { switchTab('more'); switchSubTab('players'); }
+function openMoreSub(sub) { switchSubTab(sub); switchTab('more'); }
+function openFullHistory() { openMoreSub('history'); }
+function openDiskSetup() { openMoreSub('cloud'); }
+function openPlayersQuick() { openMoreSub('players'); }
 function openCgTimerTab() { switchTab('add'); setAddType('cg'); }
+
+/* ---------- CUSTOM DATE PICKER (ALWAYS DD.MM.RRRR / DD.MM.YYYY + CALENDAR) ---------- */
+function isoToDmy(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return '';
+  const [y, m, d] = String(iso).split('-');
+  return `${d}.${m}.${y}`;
+}
+
+function parseDmyToIso(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  // Accept ISO directly
+  let mIso = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/);
+  let d, m, y;
+  if (mIso) {
+    y = parseInt(mIso[1], 10); m = parseInt(mIso[2], 10); d = parseInt(mIso[3], 10);
+  } else {
+    // Accept DD.MM.YYYY, D.M.YYYY, DD/MM/YYYY, DD-MM-YYYY, or 8 digits DDMMYYYY
+    let mDmy = s.match(/^(\d{1,2})[./\-\s]+(\d{1,2})[./\-\s]+(\d{2,4})$/);
+    if (mDmy) {
+      d = parseInt(mDmy[1], 10); m = parseInt(mDmy[2], 10); y = parseInt(mDmy[3], 10);
+      if (y < 100) y += 2000;
+    } else if (/^\d{8}$/.test(s)) {
+      d = parseInt(s.slice(0, 2), 10); m = parseInt(s.slice(2, 4), 10); y = parseInt(s.slice(4, 8), 10);
+    } else {
+      return '';
+    }
+  }
+  if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return '';
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return '';
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+function setDateField(fid, iso) {
+  const hidden = $(fid);
+  const disp = $(fid + '_display');
+  const clean = parseDmyToIso(iso) || '';
+  if (hidden) hidden.value = clean;
+  if (disp) {
+    disp.value = clean ? isoToDmy(clean) : '';
+    disp.classList.remove('invalid');
+  }
+}
+
+function getDateField(fid) {
+  const disp = $(fid + '_display');
+  const hidden = $(fid);
+  const parsed = parseDmyToIso(disp ? disp.value : (hidden ? hidden.value : ''));
+  if (parsed) {
+    if (hidden) hidden.value = parsed;
+    if (disp) { disp.value = isoToDmy(parsed); disp.classList.remove('invalid'); }
+    return parsed;
+  }
+  if (disp) disp.classList.add('invalid');
+  return '';
+}
+
+function onDateTextInput(fid) {
+  const disp = $(fid + '_display');
+  const hidden = $(fid);
+  if (!disp) return;
+  const parsed = parseDmyToIso(disp.value);
+  if (parsed) {
+    if (hidden) hidden.value = parsed;
+    disp.classList.remove('invalid');
+  }
+}
+
+function onDateTextBlur(fid) {
+  const disp = $(fid + '_display');
+  if (!disp || !disp.value.trim()) return;
+  const parsed = parseDmyToIso(disp.value);
+  if (parsed) {
+    setDateField(fid, parsed);
+  } else {
+    disp.classList.add('invalid');
+  }
+}
+
+const calState = { fieldId: null, viewYear: 2026, viewMonth: 0 };
+
+function openDatePicker(fid, btnEl) {
+  const pop = $('calPopover');
+  if (!pop) return;
+  if (!pop.classList.contains('hidden') && calState.fieldId === fid) {
+    closeDatePicker();
+    return;
+  }
+  calState.fieldId = fid;
+  const curIso = parseDmyToIso($(fid + '_display')?.value || $(fid)?.value) || todayIso();
+  const [y, m] = curIso.split('-').map(Number);
+  calState.viewYear = y;
+  calState.viewMonth = m - 1;
+  renderCalPopover();
+  pop.classList.remove('hidden');
+
+  // Position cleanly near the input wrapper (without clipping viewport)
+  const anchor = (btnEl && btnEl.closest('.date-input-wrap')) || btnEl;
+  const rect = anchor ? anchor.getBoundingClientRect() : { left: 16, bottom: 120, top: 80 };
+  const popW = pop.offsetWidth || 300;
+  const popH = pop.offsetHeight || 310;
+  let left = rect.left;
+  if (left + popW > window.innerWidth - 12) left = Math.max(12, window.innerWidth - popW - 12);
+  let top = rect.bottom + 6;
+  if (top + popH > window.innerHeight - 12) {
+    top = Math.max(12, rect.top - popH - 6);
+  }
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(top) + 'px';
+}
+
+function closeDatePicker() {
+  const pop = $('calPopover');
+  if (pop) pop.classList.add('hidden');
+  calState.fieldId = null;
+}
+
+function calStepMonth(delta) {
+  calState.viewMonth += delta;
+  if (calState.viewMonth < 0) { calState.viewMonth = 11; calState.viewYear--; }
+  if (calState.viewMonth > 11) { calState.viewMonth = 0; calState.viewYear++; }
+  renderCalPopover();
+}
+
+function calJumpMonthYear() {
+  calState.viewMonth = parseInt($('calMonthSel').value, 10) || 0;
+  calState.viewYear = parseInt($('calYearSel').value, 10) || new Date().getFullYear();
+  renderCalPopover();
+}
+
+function calPickIso(iso) {
+  if (calState.fieldId) setDateField(calState.fieldId, iso);
+  closeDatePicker();
+}
+
+function calSelectToday() {
+  calPickIso(todayIso());
+}
+
+function renderCalPopover() {
+  const loc = (typeof CAL_LOCALE !== 'undefined' && CAL_LOCALE[currentLang]) ? CAL_LOCALE[currentLang] : {
+    months: ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'],
+    days: ['Po','Út','St','Čt','Pá','So','Ne']
+  };
+  const mSel = $('calMonthSel');
+  const ySel = $('calYearSel');
+  mSel.innerHTML = loc.months.map((nm, i) => `<option value="${i}">${nm}</option>`).join('');
+  mSel.value = String(calState.viewMonth);
+
+  const curYr = new Date().getFullYear();
+  const minYr = Math.min(2016, calState.viewYear - 2);
+  const maxYr = Math.max(curYr + 3, calState.viewYear + 2);
+  let yHtml = '';
+  for (let y = maxYr; y >= minYr; y--) yHtml += `<option value="${y}">${y}</option>`;
+  ySel.innerHTML = yHtml;
+  ySel.value = String(calState.viewYear);
+
+  $('calDowRow').innerHTML = loc.days.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+  const selectedIso = calState.fieldId ? (parseDmyToIso($(calState.fieldId + '_display')?.value || $(calState.fieldId)?.value) || '') : '';
+  const todIso = todayIso();
+
+  const firstDay = new Date(calState.viewYear, calState.viewMonth, 1);
+  // Monday = 0 ... Sunday = 6
+  const startOffset = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(calState.viewYear, calState.viewMonth + 1, 0).getDate();
+  const prevMonthDays = new Date(calState.viewYear, calState.viewMonth, 0).getDate();
+
+  const cells = [];
+  for (let i = startOffset - 1; i >= 0; i--) {
+    const d = prevMonthDays - i;
+    const pm = calState.viewMonth === 0 ? 11 : calState.viewMonth - 1;
+    const py = calState.viewMonth === 0 ? calState.viewYear - 1 : calState.viewYear;
+    const iso = `${py}-${String(pm + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    cells.push({ d, iso, other: true });
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${calState.viewYear}-${String(calState.viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    cells.push({ d, iso, other: false });
+  }
+  const rem = (7 - (cells.length % 7)) % 7;
+  for (let d = 1; d <= rem; d++) {
+    const nm = calState.viewMonth === 11 ? 0 : calState.viewMonth + 1;
+    const ny = calState.viewMonth === 11 ? calState.viewYear + 1 : calState.viewYear;
+    const iso = `${ny}-${String(nm + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    cells.push({ d, iso, other: true });
+  }
+
+  $('calDaysGrid').innerHTML = cells.map(c => {
+    const cls = ['cal-day', c.other ? 'other' : '', c.iso === todIso ? 'today' : '', c.iso === selectedIso ? 'selected' : ''].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" onclick="calPickIso('${c.iso}')">${c.d}</button>`;
+  }).join('');
+}
+
+document.addEventListener('click', (ev) => {
+  const pop = $('calPopover');
+  if (!pop || pop.classList.contains('hidden')) return;
+  if (pop.contains(ev.target) || ev.target.closest('.date-cal-btn')) return;
+  closeDatePicker();
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') closeDatePicker();
+});
 
 /* ---------- CASH GAME STOPWATCH ---------- */
 let timerInterval = null;
@@ -1791,7 +2180,7 @@ function finishCgTimer() {
   switchTab('add');
   setAddType('cg');
   $('cg_id').value = '';
-  $('cg_datum').value = tm.startedDate || todayIso();
+  setDateField('cg_datum', tm.startedDate || todayIso());
   $('cg_herna').value = tm.herna || '';
   $('cg_varianta').value = tm.varianta || 'NLH';
   $('cg_blindy').value = tm.blindy || '';
@@ -2423,8 +2812,8 @@ function prepareAddScreen() {
   populateWalletTicketDropdown();
   renderTimerUi();
 
-  if (!$('mtt_id').value && !$('mtt_datum').value) $('mtt_datum').value = todayIso();
-  if (!$('cg_id').value && !$('cg_datum').value) $('cg_datum').value = todayIso();
+  if (!$('mtt_id').value && !$('mtt_datum').value) setDateField('mtt_datum', todayIso());
+  if (!$('cg_id').value && !$('cg_datum').value) setDateField('cg_datum', todayIso());
   updateMttCalc();
   updateCgCalc();
 }
@@ -2565,6 +2954,8 @@ function updateCgCalc() {
 
 function saveMtt(e) {
   e.preventDefault();
+  const mttDatum = getDateField('mtt_datum');
+  if (!mttDatum) return toast(t('toast_invalid_date'));
   const isEdit = Boolean($('mtt_id').value);
   const id = isEdit ? $('mtt_id').value : uid('T');
   const kurz = Math.max(0.00001, num($('mtt_kurz').value) || 1);
@@ -2600,7 +2991,7 @@ function saveMtt(e) {
       cashIn = extraCost;
       tk.stav = 'Pouzity';
       tk.pouzito_v_turnaji_id = id;
-      tk.datum_pouziti = $('mtt_datum').value;
+      tk.datum_pouziti = mttDatum;
       queueOp('upsert', 'Listky', tk);
     } else {
       cashIn = extraCost;
@@ -2624,14 +3015,14 @@ function saveMtt(e) {
     } else {
       usedTicketId = uid('L');
       const newTk = {
-        id: usedTicketId, datum_vyhry: $('mtt_datum').value, zdroj_typ: 'Online_kvalda',
+        id: usedTicketId, datum_vyhry: mttDatum, zdroj_typ: 'Online_kvalda',
         online_herna: oqHerna, online_kvaldy_pocet: oqPocet, online_kvaldy_vklad_czk: oqVklad,
         herna: $('mtt_herna').value.trim(),
         nazev: $('mtt_nazev').value.trim() || `${$('mtt_herna').value.trim()} Live`,
         hodnota_czk: bi1 + fee1, mena_orig: $('mtt_mena').value,
         hodnota_orig: kurz !== 1 ? Math.round((bi1 + fee1) / kurz) : (bi1 + fee1),
         zdroj_turnaj_id: '', stav: 'Pouzity', pouzito_v_turnaji_id: id,
-        datum_pouziti: $('mtt_datum').value, poznamka: `Online (${oqPocet}×)`
+        datum_pouziti: mttDatum, poznamka: `Online (${oqPocet}×)`
       };
       state.data.listky.push(newTk);
       queueOp('upsert', 'Listky', newTk);
@@ -2652,7 +3043,7 @@ function saveMtt(e) {
       } else {
         wonTicketId = uid('L');
         const newTk = {
-          id: wonTicketId, datum_vyhry: $('mtt_datum').value,
+          id: wonTicketId, datum_vyhry: mttDatum,
           zdroj_typ: $('mtt_satelit').value === 'ANO' ? 'Live_satelit' : 'Live_turnaj',
           online_herna: '', online_kvaldy_pocet: 0, online_kvaldy_vklad_czk: 0,
           herna: $('mtt_herna').value.trim(),
@@ -2669,7 +3060,7 @@ function saveMtt(e) {
   }
 
   const item = {
-    id, datum: $('mtt_datum').value, herna: $('mtt_herna').value.trim(),
+    id, datum: mttDatum, herna: $('mtt_herna').value.trim(),
     varianta: $('mtt_varianta').value, nazev: $('mtt_nazev').value.trim(),
     mena: $('mtt_mena').value, kurz, buyin_zaklad: bi1, fee_zaklad: fee1,
     fee_za_kazdy: feeEach ? 'ANO' : 'NE', zivoty: z, zdroj_vstupu: state.entrySource,
@@ -2700,6 +3091,8 @@ function saveMtt(e) {
 
 function saveCg(e) {
   e.preventDefault();
+  const cgDatum = getDateField('cg_datum');
+  if (!cgDatum) return toast(t('toast_invalid_date'));
   const isEdit = Boolean($('cg_id').value);
   const id = isEdit ? $('cg_id').value : uid('CG');
   const kurz = Math.max(0.00001, num($('cg_kurz').value) || 1);
@@ -2707,7 +3100,7 @@ function saveCg(e) {
   const co = Math.round(num($('cg_cashout').value) * kurz);
 
   const item = {
-    id, datum: $('cg_datum').value, herna: $('cg_herna').value.trim(),
+    id, datum: cgDatum, herna: $('cg_herna').value.trim(),
     varianta: $('cg_varianta').value, blindy: $('cg_blindy').value.trim(),
     mena: $('cg_mena').value, kurz, vklad_czk: vk, cashout_czk: co,
     zisk_czk: co - vk, hodiny: $('cg_hodiny').value ? Number($('cg_hodiny').value) : '',
@@ -2731,8 +3124,8 @@ function resetForms() {
   $('cgForm').reset();
   $('mtt_id').value = '';
   $('cg_id').value = '';
-  $('mtt_datum').value = todayIso();
-  $('cg_datum').value = todayIso();
+  setDateField('mtt_datum', todayIso());
+  setDateField('cg_datum', todayIso());
   populateAllCurrencySelects();
   $('mtt_mena').value = 'CZK';
   $('cg_mena').value = 'CZK';
@@ -2769,7 +3162,7 @@ function editMtt(id) {
   switchTab('add');
   setAddType('mtt');
   $('mtt_id').value = tr.id;
-  $('mtt_datum').value = tr.datum;
+  setDateField('mtt_datum', tr.datum);
   $('mtt_herna').value = tr.herna || '';
   $('mtt_varianta').value = tr.varianta || 'NLH';
   $('mtt_nazev').value = tr.nazev || '';
@@ -2832,7 +3225,7 @@ function editCg(id) {
   switchTab('add');
   setAddType('cg');
   $('cg_id').value = c.id;
-  $('cg_datum').value = c.datum;
+  setDateField('cg_datum', c.datum);
   $('cg_herna').value = c.herna || '';
   $('cg_varianta').value = c.varianta || 'NLH';
   $('cg_blindy').value = c.blindy || '';
@@ -3330,7 +3723,7 @@ function toggleManualTicketForm() {
   const f = $('manualTicketForm');
   f.classList.toggle('hidden');
   if (!f.classList.contains('hidden')) {
-    $('tk_datum').value = todayIso();
+    setDateField('tk_datum', todayIso());
     setTkFormType(state.tkFormType);
   }
 }
@@ -3344,13 +3737,15 @@ function setTkFormType(tp) {
 
 function saveManualTicket(e) {
   e.preventDefault();
+  const tkDatum = getDateField('tk_datum');
+  if (!tkDatum) return toast(t('toast_invalid_date'));
   const tp = state.tkFormType;
   const isOnline = tp === 'Online_kvalda' || tp === 'Online_nevyslo';
   const isFail = tp === 'Online_nevyslo';
   const nomVal = isFail ? 0 : Math.round(num($('tk_hodnota').value));
 
   const tk = {
-    id: uid('L'), datum_vyhry: $('tk_datum').value,
+    id: uid('L'), datum_vyhry: tkDatum,
     zdroj_typ: isOnline ? 'Online_kvalda' : 'Jiny',
     online_herna: isOnline ? ($('tk_oq_herna').value.trim() || 'Online') : '',
     online_kvaldy_pocet: isOnline ? Math.max(1, parseInt($('tk_oq_pocet').value, 10) || 1) : 0,

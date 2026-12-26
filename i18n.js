@@ -10,7 +10,7 @@ const I18N = {
     nav_analytics: 'Analýzy',
     nav_more: 'Více',
     nav_more_full: 'Hráči, Historie & Disk',
-    footer_version: '♣ Live Poker Tracker • PWA v5.0',
+    footer_version: '♣ Live Poker Tracker • PWA v5.1',
 
     // Topbar
     sync_local: 'Lokální',
@@ -99,7 +99,7 @@ const I18N = {
     mtt_edit_title: 'Upravit turnaj ({id})',
     btn_save_mtt: 'Uložit turnaj',
     btn_save_changes: 'Uložit změny',
-    lbl_date: 'Datum',
+    lbl_date: 'Datum (DD.MM.RRRR)',
     lbl_variant: 'Varianta',
     lbl_venue_mtt: 'Herní místo (kasino / klub)',
     ph_venue: 'Např. Showdown, Kings Prague, Rozvadov, Aš...',
@@ -373,6 +373,17 @@ const I18N = {
     confirm_push_all: 'Přepsat obsah Google Tabulky všemi aktuálními lokálními daty?',
     confirm_clear: 'Smazat všechna lokální data v prohlížeči? (Google Tabulku na Disku to nesmaže.)',
     confirm_demo: 'Načíst lokálně ukázkový záznam?',
+    ph_date: 'DD.MM.RRRR',
+    tip_pick_date: 'Vybrat datum z kalendáře',
+    cal_today: 'Dnes',
+    cal_close: 'Zavřít',
+    toast_invalid_date: 'Zadej platné datum ve formátu DD.MM.RRRR',
+    side_history: 'Historie',
+    side_players: 'Hráči',
+    side_tickets: 'Lístky & Kvaldy',
+    side_cloud: 'Cloud',
+    side_backup: 'Záloha',
+    side_settings: 'Nastavení',
     confirm_discard_tm: 'Opravdu zahodit běžící stopky bez uložení?'
   },
 
@@ -384,7 +395,7 @@ const I18N = {
     nav_analytics: 'Analytics',
     nav_more: 'More',
     nav_more_full: 'Players, History & Cloud',
-    footer_version: '♣ Live Poker Tracker • PWA v5.0',
+    footer_version: '♣ Live Poker Tracker • PWA v5.1',
 
     // Topbar
     sync_local: 'Local',
@@ -473,7 +484,7 @@ const I18N = {
     mtt_edit_title: 'Edit tournament ({id})',
     btn_save_mtt: 'Save tournament',
     btn_save_changes: 'Save changes',
-    lbl_date: 'Date',
+    lbl_date: 'Date (DD.MM.YYYY)',
     lbl_variant: 'Variant',
     lbl_venue_mtt: 'Venue (casino / club)',
     ph_venue: 'e.g. Showdown, Kings Prague, Rozvadov, Aš...',
@@ -747,7 +758,30 @@ const I18N = {
     confirm_push_all: 'Overwrite your Google Sheet with all current local data?',
     confirm_clear: 'Delete all local browser data? (Your Google Sheet on Drive will not be touched.)',
     confirm_demo: 'Load a sample record locally?',
+    ph_date: 'DD.MM.YYYY',
+    tip_pick_date: 'Pick date from calendar',
+    cal_today: 'Today',
+    cal_close: 'Close',
+    toast_invalid_date: 'Enter a valid date (DD.MM.YYYY)',
+    side_history: 'History',
+    side_players: 'Players',
+    side_tickets: 'Tickets & Quals',
+    side_cloud: 'Cloud',
+    side_backup: 'Backup',
+    side_settings: 'Settings',
     confirm_discard_tm: 'Discard running stopwatch without saving?'
+  }
+};
+
+
+const CAL_LOCALE = {
+  cs: {
+    months: ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'],
+    days: ['Po','Út','St','Čt','Pá','So','Ne']
+  },
+  en: {
+    months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    days: ['Mo','Tu','We','Th','Fr','Sa','Su']
   }
 };
 
